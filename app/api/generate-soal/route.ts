@@ -123,7 +123,7 @@ function buildPrompt(
       : "Pastikan semua soal unik dan tidak saling duplikat.";
 
   return [
-    "Kamu adalah penyusun soal Simulasi CAT SKD CPNS berkualitas tinggi untuk persiapan seleksi BPS.",
+    "Kamu adalah penyusun soal Simulasi CAT SKD CPNS berkualitas tinggi untuk persiapan seleksi CPNS.",
     `Buat tepat ${count} soal baru untuk subtes ${category} (${info.name}).`,
     focusLine,
     `Server akan menomori soal mulai ${startNumber} sampai ${startNumber + count - 1}, JANGAN sertakan id, number, atau category.`,

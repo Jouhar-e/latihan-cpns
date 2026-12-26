@@ -31,8 +31,6 @@ export interface SubtestInfo {
   questionCount: number;
   maxScore: number;
   passingGrade: number;
-  targetMin: number;
-  targetMax: number;
 }
 
 export interface Question {

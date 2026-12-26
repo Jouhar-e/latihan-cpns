@@ -18,9 +18,9 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Simulasi CAT SKD CPNS - Target BPS",
+  title: "Simulasi CAT SKD CPNS",
   description:
-    "Simulasi CAT SKD CPNS (TWK, TIU, TKP) dengan timer, penilaian resmi, dan ringkasan hasil.",
+    "Simulasi CAT SKD CPNS (TWK, TIU, TKP) dengan timer, passing grade resmi BKN, dan ringkasan hasil.",
 };
 
 export default function RootLayout({

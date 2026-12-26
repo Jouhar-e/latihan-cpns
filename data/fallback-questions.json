@@ -514,16 +514,16 @@
     "number": 31,
     "category": "TIU",
     "topic": "Silogisme",
-    "question": "Semua pegawai BPS adalah aparatur sipil negara. Sebagian aparatur sipil negara adalah lulusan statistik. Kesimpulan yang PALING tepat adalah ...",
+    "question": "Semua pegawai pemerintah daerah adalah aparatur sipil negara. Sebagian aparatur sipil negara adalah lulusan statistik. Kesimpulan yang PALING tepat adalah ...",
     "options": [
-      { "key": "A", "text": "Semua lulusan statistik adalah pegawai BPS" },
-      { "key": "B", "text": "Sebagian pegawai BPS pasti lulusan statistik" },
-      { "key": "C", "text": "Semua pegawai BPS adalah lulusan statistik" },
-      { "key": "D", "text": "Tidak ada pegawai BPS yang lulusan statistik" },
-      { "key": "E", "text": "Belum tentu ada pegawai BPS yang lulusan statistik" }
+      { "key": "A", "text": "Semua lulusan statistik adalah pegawai pemerintah daerah" },
+      { "key": "B", "text": "Sebagian pegawai pemerintah daerah pasti lulusan statistik" },
+      { "key": "C", "text": "Semua pegawai pemerintah daerah adalah lulusan statistik" },
+      { "key": "D", "text": "Tidak ada pegawai pemerintah daerah yang lulusan statistik" },
+      { "key": "E", "text": "Belum tentu ada pegawai pemerintah daerah yang lulusan statistik" }
     ],
     "correctAnswer": "E",
-    "explanation": "Premis kedua hanya menyebut sebagian ASN adalah lulusan statistik. Bagian tersebut bisa jadi berada di luar kelompok pegawai BPS, sehingga tidak ada kesimpulan pasti.",
+    "explanation": "Premis kedua hanya menyebut sebagian ASN adalah lulusan statistik. Bagian tersebut bisa jadi berada di luar kelompok pegawai pemerintah daerah, sehingga tidak ada kesimpulan pasti.",
     "quickTrick": "Pada silogisme, jika premis kedua bersifat 'sebagian', jangan menyimpulkan kepastian. Pilih opsi 'belum tentu'."
   },
   {
@@ -752,16 +752,16 @@
     "number": 45,
     "category": "TIU",
     "topic": "Silogisme",
-    "question": "Semua Pegawai Negeri Sipil wajib tunduk pada kode etik. Semua pegawai BPS adalah Pegawai Negeri Sipil. Kesimpulan yang pasti benar adalah ...",
+    "question": "Semua Pegawai Negeri Sipil wajib tunduk pada kode etik. Semua pegawai pemerintah daerah adalah Pegawai Negeri Sipil. Kesimpulan yang pasti benar adalah ...",
     "options": [
-      { "key": "A", "text": "Semua pegawai BPS wajib tunduk pada kode etik" },
-      { "key": "B", "text": "Semua orang yang tunduk pada kode etik adalah pegawai BPS" },
-      { "key": "C", "text": "Sebagian pegawai BPS tidak wajib tunduk pada kode etik" },
+      { "key": "A", "text": "Semua pegawai pemerintah daerah wajib tunduk pada kode etik" },
+      { "key": "B", "text": "Semua orang yang tunduk pada kode etik adalah pegawai pemerintah daerah" },
+      { "key": "C", "text": "Sebagian pegawai pemerintah daerah tidak wajib tunduk pada kode etik" },
       { "key": "D", "text": "Hanya Pegawai Negeri Sipil yang wajib tunduk pada kode etik" },
       { "key": "E", "text": "Tidak ada kesimpulan yang dapat ditarik" }
     ],
     "correctAnswer": "A",
-    "explanation": "Kedua premis bersifat universal: BPS ⊆ PNS dan PNS ⊆ wajib tunduk pada kode etik, sehingga BPS ⊆ wajib tunduk pada kode etik. Kesimpulan yang membalik arah premis atau menyatakan hanya PNS yang tunduk pada kode etik tidak dapat ditarik.",
+    "explanation": "Kedua premis bersifat universal: pegawai pemerintah daerah ⊆ PNS dan PNS ⊆ wajib tunduk pada kode etik, sehingga pegawai pemerintah daerah ⊆ wajib tunduk pada kode etik. Kesimpulan yang membalik arah premis atau menyatakan hanya PNS yang tunduk pada kode etik tidak dapat ditarik.",
     "quickTrick": "Untuk premis 'semua A adalah B' dan 'semua C adalah A', kesimpulan sahnya 'semua C adalah B'. Jangan membaliknya."
   },
   {

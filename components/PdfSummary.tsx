@@ -2,8 +2,6 @@ import {
   PASSING_TOTAL,
   SUBTEST_ORDER,
   SUBTESTS,
-  TARGET_BPS_MAX,
-  TARGET_BPS_MIN,
   scoreQuestion,
   type ExamResult,
   type TopicAccuracy,
@@ -20,7 +18,7 @@ interface PdfSummaryProps {
 }
 
 function statusLabel(passed: boolean): string {
-  return passed ? "LULUS" : "BELUM LULUS";
+  return passed ? "LULUS PG" : "BELUM LULUS PG";
 }
 
 /** Soal yang perlu dipelajari: TWK/TIU salah/kosong, TKP dapat bobot < 4. */
@@ -75,7 +73,7 @@ export default function PdfSummary({
               Ringkasan Hasil Simulasi
             </p>
             <h2 style={{ margin: "0.3rem 0 0.2rem", fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2, color: "#0f172a" }}>
-              CAT SKD CPNS — Target BPS
+              CAT SKD CPNS — Ringkasan Hasil
             </h2>
             <p className="muted" style={{ margin: 0, fontSize: 12 }}>
               Dibuat: {generatedAt}
@@ -162,23 +160,26 @@ export default function PdfSummary({
       <div className="pdf-card" style={{ border: "1px solid #dce4ec", borderRadius: 10, padding: "0.85rem 1rem", marginBottom: "0.9rem", breakInside: "avoid", background: "#f8fafc" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Status Passing Grade & Target Aman BPS</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Status Passing Grade Resmi BKN</div>
             <div style={{ fontSize: 12, color: "#475569", marginTop: 4, lineHeight: 1.7 }}>
-              Passing grade total minimal <strong className="num">{PASSING_TOTAL}</strong> dan wajib lulus ketiga subtes.
-              Target aman BPS: <strong className="num">{TARGET_BPS_MIN}-{TARGET_BPS_MAX}</strong>.
+              Passing grade resmi: <strong className="num">TWK {SUBTESTS.TWK.passingGrade}</strong>,{" "}
+              <strong className="num">TIU {SUBTESTS.TIU.passingGrade}</strong>,{" "}
+              <strong className="num">TKP {SUBTESTS.TKP.passingGrade}</strong>. Total minimal{" "}
+              <strong className="num">{PASSING_TOTAL}</strong> dari maksimal{" "}
+              <strong className="num">{result.maxTotalScore}</strong> dan wajib lulus ketiga subtes.
             </div>
           </div>
           <div style={{ textAlign: "right", fontSize: 12, lineHeight: 1.8 }}>
             <div>
-              Status PG:{" "}
+              Status kesiapan:{" "}
               <strong style={{ color: result.passed ? "#0f4c81" : "#475569" }}>
                 {statusLabel(result.passed)}
               </strong>
             </div>
             <div>
-              Jarak ke target aman:{" "}
+              Total skor:{" "}
               <strong className="num" style={{ color: "#0f4c81" }}>
-                {result.targetReached ? `Tercapai (+${result.totalScore - TARGET_BPS_MIN})` : `${result.gapToTarget} poin lagi`}
+                {result.totalScore} / {result.maxTotalScore}
               </strong>
             </div>
           </div>

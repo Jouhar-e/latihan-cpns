@@ -8,7 +8,7 @@ import {
   normalizeQuestionText,
   takeFallback,
 } from "@/lib/questions";
-import { EXAM_DURATION_MS, SUBTESTS, TOTAL_QUESTIONS } from "@/lib/scoring";
+import { EXAM_DURATION_MS, PASSING_TOTAL, SUBTESTS, TOTAL_QUESTIONS } from "@/lib/scoring";
 import { clearSession, saveSession } from "@/lib/storage";
 import type { ExamSession, Question, Subtest } from "@/types/cat";
 
@@ -284,7 +284,7 @@ export default function HomePage() {
             SIMULASI CAT SKD CPNS
           </span>
           <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.12]">
-            Latihan CAT BKN <span className="text-[#0F4C81]">Target BPS</span>
+            Latihan CAT BKN <span className="text-[#0F4C81]">Simulasi SKD</span>
           </h1>
           <p className="mt-3 text-sm sm:text-base text-[#475569] max-w-2xl leading-[1.6]">
             Simulasi ujian SKD dengan format asli: <span className="num font-medium">110</span> soal,{" "}
@@ -431,9 +431,9 @@ export default function HomePage() {
         <footer className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
           <span>Catatan: simulasi latihan pribadi.</span>
           <span className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-[#EBF3FA] text-[#0F4C81] px-3 py-1.5 font-medium">
-            Target aman BPS: total <span className="num">420–450</span> (
-            <span className="num">TWK 100–110</span>, <span className="num">TIU 130–140</span>,{" "}
-            <span className="num">TKP 190–200</span>)
+            PG resmi BKN: <span className="num">TWK 65</span> · <span className="num">TIU 80</span> ·{" "}
+            <span className="num">TKP 166</span> · Minimal total{" "}
+            <span className="num">{PASSING_TOTAL}</span>/<span className="num">550</span>
           </span>
         </footer>
       </main>

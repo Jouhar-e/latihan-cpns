@@ -1,4 +1,4 @@
-# Spesifikasi Proyek: Simulasi CAT SKD CPNS (Target BPS)
+# Spesifikasi Proyek: Simulasi CAT SKD CPNS
 
 ## 1. Peran & Tujuan
 Bertindaklah sebagai Senior Full-Stack Engineer (Next.js + TypeScript + Tailwind CSS).
@@ -13,7 +13,7 @@ Bangun aplikasi web **Simulasi CAT SKD CPNS** yang menyerupai sistem CAT BKN asl
   - `GEMINI_API_KEY` (wajib di sisi server saja, dilarang diekspos ke client)
   - `APP_ACCESS_PIN` (opsional, untuk membatasi siapa yang bisa memicu generate soal via AI)
 
-## 3. Aturan Ujian Asli (SKD CPNS & Target BPS)
+## 3. Aturan Ujian Asli (SKD CPNS)
 - **Total Soal:** 110 soal
   - No. 1–30: **TWK** (Tes Wawasan Kebangsaan)
   - No. 31–65: **TIU** (Tes Intelegensi Umum)
@@ -22,14 +22,13 @@ Bangun aplikasi web **Simulasi CAT SKD CPNS** yang menyerupai sistem CAT BKN asl
 - **Sistem Penilaian:**
   - **TWK & TIU:** Benar = `5`, Salah / Kosong = `0`.
   - **TKP:** Setiap opsi A–E memiliki bobot nilai `1` sampai `5`, Kosong = `0`.
-- **Ambang Batas (Passing Grade) & Target Aman BPS:**
-  - Passing Grade: TWK ≥ `65`, TIU ≥ `80`, TKP ≥ `166` (Total minimal `311`, wajib lulus ketiga subtes).
-  - Target Aman BPS: Total skor `420–450` (TWK `100–110`, TIU `130–140`, TKP `190–200`).
+- **Ambang Batas (Passing Grade) Resmi BKN:**
+  - Passing Grade: TWK ≥ `65`, TIU ≥ `80`, TKP ≥ `166` (Total minimal `311` dari maksimal `550`, wajib lulus ketiga subtes).
   - Aturan tie-breaker (seri): TKP lebih tinggi diprioritaskan, lalu TIU, lalu TWK.
 
 ## 4. Arsitektur Folder
 ```text
-simulasi-cat-bps/
+simulasi-cat-skd/
 ├── app/
 │   ├── api/
 │   │   └── generate-soal/route.ts   # Jembatan ke Gemini API + validasi zod + fallback JSON
@@ -46,7 +45,7 @@ simulasi-cat-bps/
 ├── data/
 │   └── fallback-questions.json      # Bank soal cadangan lengkap (TWK, TIU, TKP)
 ├── lib/
-│   ├── scoring.ts                   # Logika perhitungan skor & status BPS
+│   ├── scoring.ts                   # Logika perhitungan skor & status passing grade BKN
 │   └── storage.ts                   # Helper aman baca/tulis localStorage
 ├── types/
 │   └── cat.ts                       # Interface Question, Option, ExamSession, Subtest
@@ -70,7 +69,7 @@ Jangan meminta 110 soal dalam 1 request API. Gunakan mekanisme **Batch Request B
 ## 6. Spesifikasi Halaman Hasil & Cetak PDF (`@media print`)
 - **Tidak perlu mencetak seluruh 110 soal** agar PDF tetap ringkas dan padat (**1–2 halaman A4**).
 - Isi wajib pada halaman `/hasil` dan `PdfSummary.tsx`:
-  1. **Ringkasan Skor Resmi:** Kartu skor TWK, TIU, TKP, Total Skor, status Lulus/Tidak Passing Grade, dan jarak menuju Target Aman BPS (420–450).
+  1. **Ringkasan Skor Resmi:** Kartu skor TWK, TIU, TKP, Total Skor, perbandingan dengan passing grade resmi BKN (TWK 65, TIU 80, TKP 166, total minimal 311 dari maksimal 550), dan status kesiapan Lulus PG / Belum Lulus PG.
   2. **Analisis Kelemahan per Topik:** Rekap topik yang akurasinya paling rendah (misal: Silogisme, Perbandingan Pekerja, UUD 1945, dll.).
   3. **Cara Pengerjaan Lebih Mudah / Trik Cepat:** Berikan rumus singkat atau pola pikir praktis khusus untuk topik-topik yang masih lemah.
   4. **Tombol "Download Ringkasan PDF":** Memanggil `window.print()` dengan aturan CSS `@media print` yang menyembunyikan tombol navigasi web, memakai ukuran kertas A4, dan menambahkan `break-inside: avoid` pada kartu/tabel agar tidak terpotong di tengah halaman.

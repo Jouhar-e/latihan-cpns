@@ -1,6 +1,6 @@
 import type { AnswerKey, ExamSession } from "@/types/cat";
 
-const SESSION_KEY = "cat-bps:session:v1";
+const SESSION_KEY = "cat-skd:session:v1";
 
 /** localStorage hanya boleh dipakai di browser; aman saat SSR. */
 function canUseStorage(): boolean {

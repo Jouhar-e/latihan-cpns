@@ -15,8 +15,6 @@ export const TOTAL_QUESTIONS = 110;
 export const EXAM_DURATION_MS = 100 * 60 * 1000;
 
 export const PASSING_TOTAL = 311;
-export const TARGET_BPS_MIN = 420;
-export const TARGET_BPS_MAX = 450;
 
 export const SUBTESTS: Record<Subtest, SubtestInfo> = {
   TWK: {
@@ -27,8 +25,6 @@ export const SUBTESTS: Record<Subtest, SubtestInfo> = {
     questionCount: 30,
     maxScore: 150,
     passingGrade: 65,
-    targetMin: 100,
-    targetMax: 110,
   },
   TIU: {
     category: "TIU",
@@ -38,8 +34,6 @@ export const SUBTESTS: Record<Subtest, SubtestInfo> = {
     questionCount: 35,
     maxScore: 175,
     passingGrade: 80,
-    targetMin: 130,
-    targetMax: 140,
   },
   TKP: {
     category: "TKP",
@@ -49,8 +43,6 @@ export const SUBTESTS: Record<Subtest, SubtestInfo> = {
     questionCount: 45,
     maxScore: 225,
     passingGrade: 166,
-    targetMin: 190,
-    targetMax: 200,
   },
 };
 
@@ -62,11 +54,6 @@ export interface SubtestResult {
   answered: number;
   total: number;
   passed: boolean;
-  targetMin: number;
-  targetMax: number;
-  meetsTarget: boolean;
-  /** Berapa poin lagi yang dibutuhkan untuk mencapai batas bawah target aman. */
-  gapToTarget: number;
 }
 
 export interface ExamResult {
@@ -75,11 +62,6 @@ export interface ExamResult {
   maxTotalScore: number;
   /** Lulus jika ketiga subtes memenuhi passing grade dan total minimal 311. */
   passed: boolean;
-  /** Total skor mencapai batas bawah target aman BPS (420). */
-  targetReached: boolean;
-  /** Total skor berada di rentang 420-450. */
-  inTargetRange: boolean;
-  gapToTarget: number;
 }
 
 export interface TopicAccuracy {
@@ -125,7 +107,7 @@ export function scoreQuestion(
   return answer === question.correctAnswer ? 5 : 0;
 }
 
-/** Hitung seluruh skor ujian beserta status passing grade dan target BPS. */
+/** Hitung seluruh skor ujian beserta status passing grade resmi BKN. */
 export function calculateScores(
   questions: readonly Question[],
   answers: Readonly<Record<string, AnswerKey | undefined>>,
@@ -155,10 +137,6 @@ export function calculateScores(
       answered,
       total: items.length,
       passed: score >= info.passingGrade,
-      targetMin: info.targetMin,
-      targetMax: info.targetMax,
-      meetsTarget: score >= info.targetMin && score <= info.targetMax,
-      gapToTarget: Math.max(0, info.targetMin - score),
     };
   }
 
@@ -178,9 +156,6 @@ export function calculateScores(
     passed:
       SUBTEST_ORDER.every((category) => perSubtest[category].passed) &&
       totalScore >= PASSING_TOTAL,
-    targetReached: totalScore >= TARGET_BPS_MIN,
-    inTargetRange: totalScore >= TARGET_BPS_MIN && totalScore <= TARGET_BPS_MAX,
-    gapToTarget: Math.max(0, TARGET_BPS_MIN - totalScore),
   };
 }
 

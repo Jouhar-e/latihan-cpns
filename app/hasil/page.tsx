@@ -9,8 +9,6 @@ import {
   PASSING_TOTAL,
   SUBTEST_ORDER,
   SUBTESTS,
-  TARGET_BPS_MAX,
-  TARGET_BPS_MIN,
   calculateScores,
   getTopicAccuracy,
   getWeakTopics,
@@ -87,8 +85,8 @@ export default function HasilPage() {
             Ringkasan Skor <span className="text-[#0F4C81]">CAT SKD</span>
           </h1>
           <p className="mt-3 text-sm sm:text-base text-[#475569] max-w-2xl leading-[1.6]">
-            Evaluasi performa TWK, TIU, dan TKP beserta perbandingan passing grade, target aman BPS,
-            dan rekomendasi topik yang perlu diperkuat.
+            Evaluasi performa TWK, TIU, dan TKP berdasarkan passing grade resmi BKN serta rekomendasi
+            topik yang perlu diperkuat.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -142,13 +140,11 @@ export default function HasilPage() {
             maxScore={result.maxTotalScore}
             passed={result.passed}
             passLabel="Lulus PG"
-            failLabel="Belum lulus"
+            failLabel="Belum Lulus PG"
             footer={
               <>
-                Minimal <span className="num font-semibold">{PASSING_TOTAL}</span> · Target BPS{" "}
-                <span className="num font-semibold">
-                  {TARGET_BPS_MIN}–{TARGET_BPS_MAX}
-                </span>
+                PG total <span className="num font-semibold">{PASSING_TOTAL}</span> · Maks{" "}
+                <span className="num font-semibold">{result.maxTotalScore}</span>
               </>
             }
           />
@@ -156,15 +152,16 @@ export default function HasilPage() {
 
         <section
           className="no-print mt-6 bg-white border border-[#DCE4EC] rounded-xl overflow-hidden"
-          aria-label="Perbandingan passing grade dan target BPS"
+          aria-label="Perbandingan passing grade resmi BKN"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE4EC] px-4 sm:px-6 py-4">
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#0F172A]">
-                Passing Grade vs Target BPS
+                Passing Grade Resmi BKN
               </h2>
               <p className="mt-1 text-xs text-[#526179]">
-                Bandingkan skor Anda dengan batas kelulusan dan rentang aman BPS.
+                Bandingkan skor Anda dengan ambang batas kelulusan resmi TWK 65, TIU 80, TKP 166,
+                dan total minimal {PASSING_TOTAL}.
               </p>
             </div>
             <span
@@ -175,7 +172,7 @@ export default function HasilPage() {
                   : "border border-[#DCE4EC] bg-[#F8FAFC] text-[#475569]",
               ].join(" ")}
             >
-              {result.passed ? "LULUS PASSING GRADE" : "BELUM LULUS PASSING GRADE"}
+              {result.passed ? "LULUS PG" : "BELUM LULUS PG"}
             </span>
           </div>
 
@@ -191,7 +188,6 @@ export default function HasilPage() {
                   passed={sub.passed}
                   score={sub.score}
                   passingGrade={info.passingGrade}
-                  target={`${info.targetMin}–${info.targetMax}`}
                 />
               );
             })}
@@ -201,7 +197,6 @@ export default function HasilPage() {
               passed={result.passed}
               score={result.totalScore}
               passingGrade={PASSING_TOTAL}
-              target={`${TARGET_BPS_MIN}–${TARGET_BPS_MAX}`}
               emphasized
             />
           </div>
@@ -209,12 +204,15 @@ export default function HasilPage() {
           <div className="border-t border-[#DCE4EC] bg-[#F8FAFC] px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
             <span>
               Wajib lulus ketiga subtes dan total minimal{" "}
-              <strong className="num font-semibold text-[#0F172A]">{PASSING_TOTAL}</strong>.
+              <strong className="num font-semibold text-[#0F172A]">{PASSING_TOTAL}</strong> dari
+              maksimal <strong className="num font-semibold text-[#0F172A]">{result.maxTotalScore}</strong>.
             </span>
             <span className="font-medium text-[#0F4C81]">
-              {result.targetReached
-                ? `Target aman tercapai (+${result.totalScore - TARGET_BPS_MIN} dari batas bawah)`
-                : `Kurang ${result.gapToTarget} poin ke target aman ${TARGET_BPS_MIN}–${TARGET_BPS_MAX}`}
+              {result.passed
+                ? "Status kesiapan: Lulus PG"
+                : result.totalScore < PASSING_TOTAL
+                  ? `Kurang ${PASSING_TOTAL - result.totalScore} poin ke PG total`
+                  : "Masih ada subtes di bawah PG"}
             </span>
           </div>
         </section>
@@ -373,7 +371,6 @@ function ComparisonRow({
   passed,
   score,
   passingGrade,
-  target,
   emphasized = false,
 }: {
   code: string;
@@ -381,7 +378,6 @@ function ComparisonRow({
   passed: boolean;
   score: number;
   passingGrade: number;
-  target: string;
   emphasized?: boolean;
 }) {
   return (
@@ -410,7 +406,6 @@ function ComparisonRow({
       <div className="flex items-center gap-5 sm:gap-9">
         <Metric label="Skor" value={String(score)} primary />
         <Metric label="PG" value={String(passingGrade)} />
-        <Metric label="Target" value={target} />
       </div>
     </div>
   );
