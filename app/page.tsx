@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import fallbackData from "@/data/fallback-questions.json";
+import {
+  createSessionQuestionBank,
+  normalizeQuestionText,
+  takeFallback,
+} from "@/lib/questions";
 import { EXAM_DURATION_MS, SUBTESTS, TOTAL_QUESTIONS } from "@/lib/scoring";
 import { clearSession, saveSession } from "@/lib/storage";
 import type { ExamSession, Question, Subtest } from "@/types/cat";
@@ -38,72 +42,14 @@ function isQuestion(value: unknown): value is Question {
   );
 }
 
-const FALLBACK_QUESTIONS: Question[] = (Array.isArray(fallbackData) ? fallbackData : []).filter(
-  isQuestion,
-);
-
-function normalizeQuestionText(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function shuffle<T>(items: T[]): T[] {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
 function makeQuestionSnippet(question: Question): string {
   return normalizeQuestionText(question.question).slice(0, 140);
-}
-
-function takeFallback(
-  category: Subtest,
-  startNumber: number,
-  count: number,
-  usedIds: Set<string>,
-  usedQuestionKeys: Set<string>,
-): Question[] {
-  const pool = FALLBACK_QUESTIONS.filter((question) => question.category === category);
-  if (pool.length === 0 || count <= 0) return [];
-
-  // Utamakan soal yang belum dipakai, lalu sisanya diacak. Jika bank lebih kecil
-  // dari jumlah permintaan, soal di-cycle dengan ID unik per nomor.
-  const fresh = shuffle(
-    pool.filter(
-      (q) => !usedIds.has(q.id) && !usedQuestionKeys.has(normalizeQuestionText(q.question)),
-    ),
-  );
-  const rest = shuffle(pool.filter((q) => !fresh.includes(q)));
-  const ordered = [...fresh, ...rest];
-
-  const picked: Question[] = [];
-  for (let i = 0; picked.length < count; i += 1) {
-    const template = ordered[i % ordered.length];
-    picked.push(template);
-    usedIds.add(template.id);
-    usedQuestionKeys.add(normalizeQuestionText(template.question));
-  }
-
-  return picked.map((template, index) => {
-    const number = startNumber + index;
-    return {
-      ...template,
-      id: `local-${category.toLowerCase()}-${number}-${template.id}`,
-      number,
-    };
-  });
 }
 
 function dedupeAndRenumber(
   questions: Question[],
   batches: Batch[],
+  sessionBank: Question[],
   usedIds: Set<string>,
 ): Question[] {
   const result: Question[] = [];
@@ -128,13 +74,14 @@ function dedupeAndRenumber(
       taken += 1;
     }
     if (taken < batch.count) {
-      const fillers = takeFallback(
-        batch.category,
-        batch.startNumber + taken,
-        batch.count - taken,
+      const fillers = takeFallback({
+        bank: sessionBank,
+        category: batch.category,
+        startNumber: batch.startNumber + taken,
+        count: batch.count - taken,
         usedIds,
-        seenQuestions,
-      );
+        usedQuestionKeys: seenQuestions,
+      });
       result.push(...fillers);
     }
   }
@@ -176,6 +123,7 @@ export default function HomePage() {
     setProgress(0);
     setProgressLabel("Menyiapkan sesi ujian...");
 
+    const sessionBank = createSessionQuestionBank();
     const collected: Question[] = [];
     const usedQuestionKeys = new Set<string>();
     const usedFallbackIds = new Set<string>();
@@ -212,13 +160,14 @@ export default function HomePage() {
           if (response.status === 401) {
             throw new Error(payload.error || "PIN akses tidak valid.");
           }
-          batchQuestions = takeFallback(
-            batch.category,
-            batch.startNumber,
-            batch.count,
-            usedFallbackIds,
+          batchQuestions = takeFallback({
+            bank: sessionBank,
+            category: batch.category,
+            startNumber: batch.startNumber,
+            count: batch.count,
+            usedIds: usedFallbackIds,
             usedQuestionKeys,
-          );
+          });
           usedFallback = true;
           fallbackBatches += 1;
         } else {
@@ -237,13 +186,14 @@ export default function HomePage() {
           const missing = batch.count - batchQuestions.length;
           if (missing > 0) {
             batchQuestions.push(
-              ...takeFallback(
-                batch.category,
-                batch.startNumber + batchQuestions.length,
-                missing,
-                usedFallbackIds,
+              ...takeFallback({
+                bank: sessionBank,
+                category: batch.category,
+                startNumber: batch.startNumber + batchQuestions.length,
+                count: missing,
+                usedIds: usedFallbackIds,
                 usedQuestionKeys,
-              ),
+              }),
             );
           }
 
@@ -267,7 +217,7 @@ export default function HomePage() {
         setProgressLabel(`Menyiapkan soal ${nextProgress} / ${TOTAL_QUESTIONS}...`);
       }
 
-      const sorted = dedupeAndRenumber(collected, BATCHES, usedFallbackIds).slice(
+      const sorted = dedupeAndRenumber(collected, BATCHES, sessionBank, usedFallbackIds).slice(
         0,
         TOTAL_QUESTIONS,
       );
@@ -299,23 +249,25 @@ export default function HomePage() {
     setProgress(0);
     setProgressLabel("Menyiapkan soal dari bank cadangan...");
 
+    const sessionBank = createSessionQuestionBank();
     const all: Question[] = [];
     const usedIds = new Set<string>();
     const usedQuestionKeys = new Set<string>();
     for (const batch of BATCHES) {
-      const batchQuestions = takeFallback(
-        batch.category,
-        batch.startNumber,
-        batch.count,
+      const batchQuestions = takeFallback({
+        bank: sessionBank,
+        category: batch.category,
+        startNumber: batch.startNumber,
+        count: batch.count,
         usedIds,
         usedQuestionKeys,
-      );
+      });
       all.push(...batchQuestions);
       setProgress(Math.min(TOTAL_QUESTIONS, all.length));
       setProgressLabel(`Menyiapkan soal ${Math.min(TOTAL_QUESTIONS, all.length)} / ${TOTAL_QUESTIONS}...`);
     }
 
-    const sorted = dedupeAndRenumber(all, BATCHES, usedIds).slice(0, TOTAL_QUESTIONS);
+    const sorted = dedupeAndRenumber(all, BATCHES, sessionBank, usedIds).slice(0, TOTAL_QUESTIONS);
     clearSession();
     saveSession(makeSession(sorted, true));
     setModeNotice("Mode Cadangan — seluruh soal diambil dari bank soal lokal.");

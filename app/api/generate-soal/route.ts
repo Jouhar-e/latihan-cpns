@@ -4,14 +4,17 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import fallbackData from "@/data/fallback-questions.json";
+import { createSessionQuestionBank, normalizeQuestionText, takeFallback } from "@/lib/questions";
 import { SUBTESTS } from "@/lib/scoring";
 import type { AnswerKey, Question, Subtest } from "@/types/cat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+/** Model Flash tervalidasi; env kosong/invalid selalu jatuh ke gemini-2.5-flash. */
+const DEFAULT_MODEL = "gemini-2.5-flash";
+const ENV_MODEL = process.env.GEMINI_MODEL?.trim();
+const MODEL = ENV_MODEL && /^[a-z0-9._-]+$/i.test(ENV_MODEL) ? ENV_MODEL : DEFAULT_MODEL;
 const TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS ?? 45_000) || 45_000;
 const MAX_COUNT = 15;
 
@@ -21,20 +24,6 @@ const optionSchema = z.object({
   key: answerKeySchema,
   text: z.string().min(1),
   weight: z.number().int().min(1).max(5).optional(),
-});
-
-const categorySchema = z.enum(["TWK", "TIU", "TKP"]);
-
-const questionSchema = z.object({
-  id: z.string().min(1),
-  number: z.number().int().min(1).max(110),
-  category: categorySchema,
-  topic: z.string().min(1),
-  question: z.string().min(1),
-  options: z.array(optionSchema).length(5),
-  correctAnswer: answerKeySchema,
-  explanation: z.string().min(1),
-  quickTrick: z.string().min(1),
 });
 
 const requestSchema = z.object({
@@ -57,12 +46,6 @@ type AiQuestion = {
   explanation: string;
   quickTrick: string;
 };
-
-/** Validasi bank cadangan sekali saat modul dimuat; jangan sampai import menggagalkan server. */
-const FALLBACK_QUESTIONS: Question[] = (() => {
-  const parsed = z.array(questionSchema).safeParse(fallbackData);
-  return parsed.success ? parsed.data : [];
-})();
 
 function buildAiQuestionSchema(category: Subtest) {
   return z
@@ -103,14 +86,6 @@ function buildAiQuestionSchema(category: Subtest) {
         }
       }
     });
-}
-
-function normalizeQuestionText(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 function buildPrompt(
@@ -226,53 +201,38 @@ function normalizeAiQuestions(
   });
 }
 
-/** Ambil soal cadangan dan nomori ulang agar tidak bentrok dengan batch lain. */
-function takeFallback(
-  category: Subtest,
-  startNumber: number,
-  count: number,
-  excludePrompts: string[] = [],
-  usedIds: Set<string> = new Set(),
-): Question[] {
-  const pool = FALLBACK_QUESTIONS.filter((question) => question.category === category);
-  if (pool.length === 0 || count <= 0) return [];
+/** Hapus markdown fence (```json / ```) dan teks di luar objek JSON sebelum parse. */
+function stripMarkdownFences(rawText: string): string {
+  const trimmed = rawText.trim();
+  const withoutOuterFences = trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```\s*$/i, "")
+    .trim();
+  const innerFence = withoutOuterFences.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (innerFence) return innerFence[1].trim();
 
-  const exclude = new Set(excludePrompts.map(normalizeQuestionText).filter(Boolean));
-  const preferred = pool.filter(
-    (q) => !usedIds.has(q.id) && !exclude.has(normalizeQuestionText(q.question)),
-  );
-  const secondary = pool.filter((q) => !usedIds.has(q.id) && exclude.has(normalizeQuestionText(q.question)));
-  const ordered = [...preferred, ...secondary, ...pool];
-
-  const picked: Question[] = [];
-  const seen = new Set<string>();
-
-  for (const template of ordered) {
-    const key = normalizeQuestionText(template.question);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    picked.push(template);
-    if (picked.length >= count) break;
-  }
-
-  // Jika bank kecil, isi sisa dengan pool berurutan (tetap dinomori unik).
-  for (let i = 0; picked.length < count && i < pool.length; i += 1) {
-    picked.push(pool[i % pool.length]);
-  }
-
-  return picked.slice(0, count).map((template, index) => {
-    const number = startNumber + index;
-    usedIds.add(template.id);
-    return {
-      ...template,
-      id: `fallback-${category.toLowerCase()}-${number}-${template.id}`,
-      number,
-    };
-  });
+  const start = withoutOuterFences.indexOf("{");
+  const end = withoutOuterFences.lastIndexOf("}");
+  return start >= 0 && end > start
+    ? withoutOuterFences.slice(start, end + 1)
+    : withoutOuterFences;
 }
 
 function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error) {
+    const extras: string[] = [];
+    const detail = error as Error & { status?: number; response?: { text?: () => string } };
+    if (typeof detail.status === "number") extras.push(`status=${detail.status}`);
+    if (typeof detail.response?.text === "function") {
+      try {
+        const body = detail.response.text();
+        if (body) extras.push(body.slice(0, 1000));
+      } catch {
+        // Abaikan bila body tidak bisa dibaca.
+      }
+    }
+    return [error.message, ...extras].filter(Boolean).join(" | ");
+  }
   return String(error);
 }
 
@@ -317,7 +277,7 @@ async function callGemini(
     const rawText = response.text;
     if (!rawText) throw new Error("Respons Gemini kosong");
 
-    const cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    const cleaned = stripMarkdownFences(rawText);
     const json: unknown = JSON.parse(cleaned);
     const schema = z.object({
       questions: z.array(buildAiQuestionSchema(category)).min(1),
@@ -346,26 +306,31 @@ async function generateWithRetry(
   try {
     return { questions: await callGemini(category, count, startNumber, subtopics, excludePrompts), reason: null };
   } catch (firstError) {
+    const firstMessage = errorMessage(firstError);
     if (isRateLimited(firstError)) {
-      return { questions: [], reason: "Gemini rate limit (429)" };
+      console.error(`[generate-soal] ${category} rate limit: ${firstMessage}`);
+      return { questions: [], reason: `Gemini rate limit (429): ${firstMessage}` };
     }
     if (isTimedOut(firstError)) {
-      return { questions: [], reason: "Gemini timeout" };
+      console.error(`[generate-soal] ${category} timeout: ${firstMessage}`);
+      return { questions: [], reason: `Gemini timeout: ${firstMessage}` };
     }
-    if (errorMessage(firstError).includes("GEMINI_API_KEY")) {
-      return { questions: [], reason: "GEMINI_API_KEY belum diisi" };
+    if (firstMessage.includes("GEMINI_API_KEY")) {
+      return { questions: [], reason: firstMessage };
     }
 
     try {
       return { questions: await callGemini(category, count, startNumber, subtopics, excludePrompts), reason: null };
     } catch (secondError) {
+      const secondMessage = errorMessage(secondError);
+      console.error(`[generate-soal] ${category} gagal: ${secondMessage}`);
       if (isRateLimited(secondError)) {
-        return { questions: [], reason: "Gemini rate limit (429)" };
+        return { questions: [], reason: `Gemini rate limit (429): ${secondMessage}` };
       }
       if (isTimedOut(secondError)) {
-        return { questions: [], reason: "Gemini timeout" };
+        return { questions: [], reason: `Gemini timeout: ${secondMessage}` };
       }
-      return { questions: [], reason: `Gemini gagal: ${errorMessage(secondError)}` };
+      return { questions: [], reason: `Gemini gagal (model ${MODEL}): ${secondMessage}` };
     }
   }
 }
@@ -417,38 +382,50 @@ export async function POST(request: Request) {
     const aiQuestions = dedupedAi;
     const missing = count - aiQuestions.length;
     const usedIds = new Set<string>();
-    const fallbackQuestions = takeFallback(
+    const fallbackQuestions = takeFallback({
+      bank: createSessionQuestionBank(),
       category,
-      startNumber + aiQuestions.length,
-      missing,
+      startNumber: startNumber + aiQuestions.length,
+      count: missing,
       excludePrompts,
       usedIds,
-    );
+      idPrefix: "fallback",
+    });
     const questions = [...aiQuestions, ...fallbackQuestions].map((q, index) => ({
       ...q,
       number: startNumber + index,
     }));
     const isFallback = missing > 0 || questions.length < count;
+    const fallbackReason = isFallback
+      ? generated.reason ?? "Soal Gemini tidak cukup/duplikat, dilengkapi bank cadangan"
+      : null;
+    if (fallbackReason) console.error(`[generate-soal] fallback (${category}): ${fallbackReason}`);
 
     return NextResponse.json({
       questions,
       count: questions.length,
       category,
       startNumber,
+      model: MODEL,
       isFallback,
       generatedCount: aiQuestions.length,
       fallbackCount: fallbackQuestions.length,
-      reason: isFallback ? generated.reason ?? "Soal Gemini tidak cukup/duplikat, dilengkapi bank cadangan" : null,
+      reason: fallbackReason,
+      fallbackReason,
     });
   } catch (error) {
     // Lapisan terakhir: respons tetap valid, aplikasi tidak crash.
+    const reason = errorMessage(error);
+    console.error(`[generate-soal] error tak tertangani: ${reason}`);
     return NextResponse.json({
       questions: [],
       count: 0,
+      model: MODEL,
       isFallback: true,
       generatedCount: 0,
       fallbackCount: 0,
-      reason: errorMessage(error),
+      reason,
+      fallbackReason: reason,
     });
   }
 }

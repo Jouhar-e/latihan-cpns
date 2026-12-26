@@ -489,7 +489,7 @@
       { "key": "E", "text": "Untuk peserta dimohon agar bisa hadir tepat pada waktunya." }
     ],
     "correctAnswer": "B",
-    "explanation": "Kalimat B paling ringkas dan jelas. Kata 'para' sudah menunjukkan jamak sehingga tidak perlu diikuti bentuk jamak lagi, dan 'dimohon hadir' lebih baku daripada 'dimohon untuk hadir'.",
+    "explanation": "Kalimat 'Peserta dimohon hadir tepat waktu' paling ringkas dan jelas. Kata 'para' sudah menunjukkan jamak sehingga tidak perlu diikuti bentuk jamak lagi, dan 'dimohon hadir' lebih baku daripada 'dimohon untuk hadir'.",
     "quickTrick": "Hindari jamak ganda ('para ...-') dan kata berlebih. Pilih kalimat paling ringkas yang tetap jelas."
   },
   {
@@ -761,7 +761,7 @@
       { "key": "E", "text": "Tidak ada kesimpulan yang dapat ditarik" }
     ],
     "correctAnswer": "A",
-    "explanation": "Kedua premis bersifat universal: BPS ⊆ PNS dan PNS ⊆ wajib tunduk pada kode etik, sehingga BPS ⊆ wajib tunduk pada kode etik. Opsi B dan D membalik arah premis.",
+    "explanation": "Kedua premis bersifat universal: BPS ⊆ PNS dan PNS ⊆ wajib tunduk pada kode etik, sehingga BPS ⊆ wajib tunduk pada kode etik. Kesimpulan yang membalik arah premis atau menyatakan hanya PNS yang tunduk pada kode etik tidak dapat ditarik.",
     "quickTrick": "Untuk premis 'semua A adalah B' dan 'semua C adalah A', kesimpulan sahnya 'semua C adalah B'. Jangan membaliknya."
   },
   {
