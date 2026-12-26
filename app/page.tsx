@@ -275,89 +275,93 @@ export default function HomePage() {
   }
 
   return (
-    <main style={{ padding: "2.5rem 0 3rem" }}>
-      <div className="container-page">
-        <header style={{ marginBottom: "1.5rem" }}>
-          <p
-            style={{
-              margin: 0,
-              color: "var(--accent)",
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              fontSize: 11,
-              textTransform: "uppercase",
-            }}
-          >
-            Simulasi CAT SKD CPNS
-          </p>
-          <h1
-            style={{
-              margin: "0.4rem 0 0.5rem",
-              fontSize: "clamp(28px, 4vw, 38px)",
-              lineHeight: 1.15,
-              fontWeight: 700,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Latihan CAT BKN — Target BPS
+    <div className="min-h-screen">
+      <div className="h-[3px] w-full bg-[#0F4C81]" aria-hidden />
+      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 md:py-16">
+        <header>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FA] text-[#0F4C81] px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0F4C81]" aria-hidden />
+            SIMULASI CAT SKD CPNS
+          </span>
+          <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.12]">
+            Latihan CAT BKN <span className="text-[#0F4C81]">Target BPS</span>
           </h1>
-          <p className="muted" style={{ margin: 0, maxWidth: 760, lineHeight: 1.7, fontSize: 14 }}>
-            Simulasi ujian SKD dengan format asli: <span className="num">110</span> soal,{" "}
-            <span className="num">100</span> menit, penilaian otomatis, dan ringkasan hasil yang dapat dicetak.
+          <p className="mt-3 text-sm sm:text-base text-[#475569] max-w-2xl leading-[1.6]">
+            Simulasi ujian SKD dengan format asli: <span className="num font-medium">110</span> soal,{" "}
+            <span className="num font-medium">100</span> menit, penilaian otomatis, dan ringkasan hasil yang dapat
+            dicetak.
           </p>
         </header>
 
-        <section className="stat-strip" aria-label="Ringkasan format ujian">
-          <StatCell
-            label="TWK"
-            value={<><span className="num">{SUBTESTS.TWK.questionCount}</span> soal</>}
-            note={
+        <section
+          className="mt-8 grid grid-cols-2 lg:grid-cols-4 bg-white border border-[#DCE4EC] rounded-xl overflow-hidden"
+          aria-label="Ringkasan format ujian"
+        >
+          <BlueprintCell
+            divider="border-b border-r lg:border-b-0 lg:border-r-0"
+            label={<span className="num">TWK</span>}
+            count={SUBTESTS.TWK.questionCount}
+            unit="soal"
+            footer={
               <>
-                No. <span className="num">{SUBTESTS.TWK.startNumber}–{SUBTESTS.TWK.endNumber}</span> • PG{" "}
-                <span className="num">{SUBTESTS.TWK.passingGrade}</span>
+                No. <span className="num">{SUBTESTS.TWK.startNumber}–{SUBTESTS.TWK.endNumber}</span> ·{" "}
+                <span className="num">PG {SUBTESTS.TWK.passingGrade}</span>
               </>
             }
           />
-          <StatCell
-            label="TIU"
-            value={<><span className="num">{SUBTESTS.TIU.questionCount}</span> soal</>}
-            note={
+          <BlueprintCell
+            divider="border-b lg:border-b-0 lg:border-l"
+            label={<span className="num">TIU</span>}
+            count={SUBTESTS.TIU.questionCount}
+            unit="soal"
+            footer={
               <>
-                No. <span className="num">{SUBTESTS.TIU.startNumber}–{SUBTESTS.TIU.endNumber}</span> • PG{" "}
-                <span className="num">{SUBTESTS.TIU.passingGrade}</span>
+                No. <span className="num">{SUBTESTS.TIU.startNumber}–{SUBTESTS.TIU.endNumber}</span> ·{" "}
+                <span className="num">PG {SUBTESTS.TIU.passingGrade}</span>
               </>
             }
           />
-          <StatCell
-            label="TKP"
-            value={<><span className="num">{SUBTESTS.TKP.questionCount}</span> soal</>}
-            note={
+          <BlueprintCell
+            divider="border-r lg:border-r-0 lg:border-l"
+            label={<span className="num">TKP</span>}
+            count={SUBTESTS.TKP.questionCount}
+            unit="soal"
+            footer={
               <>
-                No. <span className="num">{SUBTESTS.TKP.startNumber}–{SUBTESTS.TKP.endNumber}</span> • PG{" "}
-                <span className="num">{SUBTESTS.TKP.passingGrade}</span>
+                No. <span className="num">{SUBTESTS.TKP.startNumber}–{SUBTESTS.TKP.endNumber}</span> ·{" "}
+                <span className="num">PG {SUBTESTS.TKP.passingGrade}</span>
               </>
             }
           />
-          <StatCell
+          <BlueprintCell
+            divider="lg:border-l"
             label="Durasi"
-            value={<><span className="num">100</span> menit</>}
-            note="Timer tetap akurat setelah refresh"
+            count={100}
+            unit="menit"
+            footer="Timer tetap akurat setelah refresh"
           />
         </section>
 
-        <section className="split-box" aria-label="Mulai simulasi">
-          <div className="split-main">
-            <h2 style={{ margin: "0 0 0.5rem", fontSize: 20, fontWeight: 700 }}>Mulai Simulasi</h2>
-            <p className="muted" style={{ margin: "0 0 1.25rem", lineHeight: 1.7, fontSize: 14 }}>
-              Pilih mode soal. Mode AI menyiapkan <span className="num">110</span> soal dalam{" "}
-              <span className="num">8</span> tahap. Jika soal tidak tersedia, sistem otomatis memakai bank soal
-              cadangan.
+        <section
+          className="mt-6 bg-white border border-[#DCE4EC] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+          aria-label="Mulai simulasi"
+        >
+          <div className="lg:col-span-7 p-5 sm:p-8">
+            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#0F172A]">
+              Mulai Simulasi
+            </h2>
+            <p className="mt-2 text-sm text-[#475569] leading-[1.6] max-w-lg">
+              Pilih mode soal. Mode AI menyiapkan <span className="num font-medium">110</span> soal dalam{" "}
+              <span className="num font-medium">8</span> tahap; jika tidak tersedia, sistem otomatis memakai bank
+              soal cadangan.
             </p>
 
-            <label style={{ display: "block", maxWidth: 360 }}>
-              <span className="field-label">PIN Akses (opsional)</span>
+            <label className="mt-5 block">
+              <span className="block text-xs font-semibold text-[#0F172A] mb-2">
+                PIN Akses <span className="font-normal text-[#526179]">(opsional)</span>
+              </span>
               <input
-                className="field-input"
+                className="w-full sm:max-w-xs h-12 px-3.5 rounded-lg border border-[#CBD5E1] bg-white text-base text-[#0F172A] placeholder:text-[#475569] transition-colors duration-150 hover:border-[#B8C7D6] focus:border-[#0F4C81] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C81]"
                 type="password"
                 inputMode="numeric"
                 value={pin}
@@ -366,12 +370,33 @@ export default function HomePage() {
                 autoComplete="off"
               />
             </label>
+
+            {(loading || progress > 0) && (
+              <div className="mt-6 pt-5 border-t border-[#DCE4EC]" aria-live="polite">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="font-semibold text-[#0F172A]">{progressLabel}</span>
+                  <span className="num text-xs font-medium text-[#526179] tabular-nums">
+                    {totalReady} / {TOTAL_QUESTIONS}
+                  </span>
+                </div>
+                <div className="progress-track mt-2.5 rounded-full" aria-hidden>
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${(totalReady / TOTAL_QUESTIONS) * 100}%` }}
+                  />
+                </div>
+                <p className="mt-2 text-xs text-[#526179]">
+                  Penyiapan: <span className="num">TWK 2×15</span>, <span className="num">TIU 12+12+11</span>,{" "}
+                  <span className="num">TKP 3×15</span> (<span className="num">8</span> tahap).
+                </p>
+              </div>
+            )}
           </div>
 
-          <div className="split-side">
+          <div className="lg:col-span-5 p-5 sm:p-8 bg-[#F8FAFC] border-t lg:border-t-0 lg:border-l border-[#DCE4EC] flex flex-col justify-center gap-3">
             <button
               type="button"
-              className="btn btn-primary btn-block"
+              className="w-full h-12 rounded-lg bg-[#0F4C81] hover:bg-[#0A3861] active:bg-[#082B4B] active:scale-[0.99] text-white font-semibold text-sm transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C81] disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={startWithAI}
               disabled={loading}
             >
@@ -379,81 +404,64 @@ export default function HomePage() {
             </button>
             <button
               type="button"
-              className="btn btn-secondary btn-block"
+              className="w-full h-12 rounded-lg bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] hover:border-[#B8C7D6] text-[#0F172A] font-semibold text-sm active:scale-[0.99] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C81] disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={startWithFallback}
               disabled={loading}
             >
               Gunakan Bank Soal Cadangan
             </button>
-            <p className="muted" style={{ margin: 0, fontSize: 12, lineHeight: 1.6 }}>
-              Keduanya menghasilkan sesi <span className="num">110</span> soal selama{" "}
-              <span className="num">100</span> menit.
+            <p className="mt-1 text-xs text-[#475569] text-center lg:text-left">
+              <span className="num font-medium">110</span> soal · <span className="num font-medium">100</span>{" "}
+              menit · otomatis tersimpan
             </p>
           </div>
+
+          {(modeNotice || error) && (
+            <div className="lg:col-span-12 border-t border-[#DCE4EC] bg-[#F8FAFC] px-5 sm:px-8 py-4 flex flex-col gap-2">
+              {modeNotice && <div className="notice">{modeNotice}</div>}
+              {error && (
+                <div className="notice" role="alert">
+                  {error}
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
-        {(loading || progress > 0) && (
-          <section className="card" style={{ padding: "1rem 1.25rem", marginBottom: "1rem" }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 12,
-                marginBottom: 8,
-                fontSize: 14,
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>{progressLabel}</span>
-              <span className="muted num">
-                {totalReady} / {TOTAL_QUESTIONS}
-              </span>
-            </div>
-            <div className="progress-track" aria-hidden>
-              <div className="progress-fill" style={{ width: `${(totalReady / TOTAL_QUESTIONS) * 100}%` }} />
-            </div>
-            <p className="muted" style={{ margin: "0.6rem 0 0", fontSize: 12 }}>
-              Penyiapan: TWK <span className="num">2×15</span>, TIU <span className="num">12+12+11</span>, TKP{" "}
-              <span className="num">3×15</span> (<span className="num">8</span> tahap).
-            </p>
-          </section>
-        )}
-
-        {modeNotice && (
-          <div className="notice" style={{ marginBottom: "1rem" }}>
-            {modeNotice}
-          </div>
-        )}
-
-        {error && (
-          <div className="notice" style={{ marginBottom: "1rem" }}>
-            {error}
-          </div>
-        )}
-
-        <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-          Catatan: simulasi latihan pribadi. Target aman BPS: total <span className="num">420–450</span> (TWK{" "}
-          <span className="num">100–110</span>, TIU <span className="num">130–140</span>, TKP{" "}
-          <span className="num">190–200</span>).
-        </p>
-      </div>
-    </main>
+        <footer className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
+          <span>Catatan: simulasi latihan pribadi.</span>
+          <span className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-[#EBF3FA] text-[#0F4C81] px-3 py-1.5 font-medium">
+            Target aman BPS: total <span className="num">420–450</span> (
+            <span className="num">TWK 100–110</span>, <span className="num">TIU 130–140</span>,{" "}
+            <span className="num">TKP 190–200</span>)
+          </span>
+        </footer>
+      </main>
+    </div>
   );
 }
 
-function StatCell({
+function BlueprintCell({
+  divider,
   label,
-  value,
-  note,
+  count,
+  unit,
+  footer,
 }: {
-  label: string;
-  value: React.ReactNode;
-  note: React.ReactNode;
+  divider: string;
+  label: React.ReactNode;
+  count: number;
+  unit: string;
+  footer: React.ReactNode;
 }) {
   return (
-    <div className="stat-cell">
-      <p className="stat-label">{label}</p>
-      <p className="stat-value">{value}</p>
-      <p className="stat-note">{note}</p>
+    <div className={`p-4 sm:p-5 border-[#DCE4EC] ${divider}`}>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#526179]">{label}</p>
+      <p className="mt-2 flex items-baseline gap-1.5">
+        <span className="num text-xl sm:text-2xl font-semibold tabular-nums text-[#0F172A]">{count}</span>
+        <span className="text-sm font-medium text-[#475569]">{unit}</span>
+      </p>
+      <p className="mt-1 text-xs text-[#526179]">{footer}</p>
     </div>
   );
 }

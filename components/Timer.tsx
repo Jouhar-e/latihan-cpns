@@ -43,28 +43,21 @@ export default function Timer({ endTimestamp, onExpire }: TimerProps) {
 
   return (
     <div
-      className="timer"
+      className={[
+        "inline-flex h-11 items-center gap-2 rounded-lg border px-2 sm:px-3",
+        danger
+          ? "bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]"
+          : warning
+            ? "bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]"
+            : "bg-[#EBF3FA] border-[#DCE4EC] text-[#0F4C81]",
+      ].join(" ")}
       aria-live="polite"
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "0.5rem",
-        padding: "0.55rem 0.9rem",
-        borderRadius: 10,
-        border: "1px solid",
-        borderColor: danger ? "#fecaca" : warning ? "#fde68a" : "#bfdbfe",
-        background: danger ? "#fef2f2" : warning ? "#fffbeb" : "#eff6ff",
-        color: danger ? "#b91c1c" : warning ? "#b45309" : "#0b4f8a",
-        fontWeight: 800,
-        fontVariantNumeric: "tabular-nums",
-        minWidth: 120,
-        justifyContent: "center",
-      }}
+      aria-label={`Sisa waktu ${formatRemaining(remainingMs)}`}
     >
-      <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.04em" }}>
-        SISA WAKTU
+      <span className="hidden sm:inline text-[10px] font-semibold tracking-wider uppercase">Sisa</span>
+      <span className="num font-semibold text-sm sm:text-base tabular-nums">
+        {formatRemaining(remainingMs)}
       </span>
-      <span style={{ fontSize: 22, lineHeight: 1 }}>{formatRemaining(remainingMs)}</span>
     </div>
   );
 }

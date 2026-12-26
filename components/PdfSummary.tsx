@@ -67,14 +67,14 @@ export default function PdfSummary({
   );
 
   return (
-    <section className="pdf-summary card" style={{ padding: "1.25rem" }}>
-      <header className="pdf-header" style={{ marginBottom: "1rem", borderBottom: "2px solid #dbe7f3", paddingBottom: "0.9rem" }}>
+    <section className="pdf-summary card p-5 sm:p-8">
+      <header className="pdf-header" style={{ marginBottom: "1rem", borderBottom: "2px solid #dce4ec", paddingBottom: "0.9rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", alignItems: "flex-start" }}>
-          <div>
-            <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", color: "#0b4f8a" }}>
-              RINGKASAN HASIL SIMULASI
+          <div className="min-w-0">
+            <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#0f4c81", textTransform: "uppercase" }}>
+              Ringkasan Hasil Simulasi
             </p>
-            <h2 style={{ margin: "0.25rem 0 0.2rem", fontSize: 24, lineHeight: 1.2 }}>
+            <h2 style={{ margin: "0.3rem 0 0.2rem", fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2, color: "#0f172a" }}>
               CAT SKD CPNS — Target BPS
             </h2>
             <p className="muted" style={{ margin: 0, fontSize: 12 }}>
@@ -85,27 +85,30 @@ export default function PdfSummary({
           <div
             className="pdf-total"
             style={{
-              minWidth: 180,
-              padding: "0.75rem 1rem",
-              borderRadius: 12,
-              background: result.passed ? "#ecfdf5" : "#fef2f2",
-              border: `1px solid ${result.passed ? "#bbf7d0" : "#fecaca"}`,
+              minWidth: 170,
+              padding: "0.7rem 1rem",
+              borderRadius: 10,
+              background: "#f8fafc",
+              border: "1px solid #dce4ec",
               textAlign: "right",
+              breakInside: "avoid",
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 700, color: "#475569" }}>TOTAL SKOR</div>
-            <div style={{ fontSize: 32, fontWeight: 900, lineHeight: 1.1, color: "#0f172a" }}>
-              {result.totalScore}
-              <span style={{ fontSize: 14, fontWeight: 700, color: "#64748b" }}> / {result.maxTotalScore}</span>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", color: "#526179", textTransform: "uppercase" }}>
+              Total Skor
             </div>
-            <div style={{ fontSize: 12, fontWeight: 800, color: result.passed ? "#166534" : "#b91c1c", marginTop: 4 }}>
+            <div className="num" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1.15, color: "#0f172a", fontVariantNumeric: "tabular-nums" }}>
+              {result.totalScore}
+              <span style={{ fontSize: 13, fontWeight: 500, color: "#526179" }}> / {result.maxTotalScore}</span>
+            </div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: result.passed ? "#0f4c81" : "#475569", marginTop: 4 }}>
               {statusLabel(result.passed)}
             </div>
           </div>
         </div>
       </header>
 
-      <div className="pdf-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.75rem", marginBottom: "0.9rem" }}>
+      <div className="pdf-grid" style={{ marginBottom: "0.9rem" }}>
         {SUBTEST_ORDER.map((category) => {
           const sub = result.perSubtest[category];
           const info = SUBTESTS[category];
@@ -114,64 +117,67 @@ export default function PdfSummary({
               key={category}
               className="pdf-card"
               style={{
-                border: "1px solid #dbe7f3",
-                borderRadius: 12,
+                border: "1px solid #dce4ec",
+                borderRadius: 10,
                 padding: "0.85rem",
-                background: "#fbfdff",
+                background: "#ffffff",
                 breakInside: "avoid",
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "#0b4f8a" }}>{category}</div>
-                  <div style={{ fontSize: 11, color: "#64748b" }}>{info.name}</div>
+                <div className="min-w-0">
+                  <div className="num" style={{ fontSize: 12, fontWeight: 700, color: "#0f4c81" }}>{category}</div>
+                  <div style={{ fontSize: 11, color: "#526179" }}>{info.name}</div>
                 </div>
                 <span
                   style={{
+                    flexShrink: 0,
                     fontSize: 10,
-                    fontWeight: 800,
+                    fontWeight: 700,
                     padding: "0.2rem 0.45rem",
                     borderRadius: 999,
-                    background: sub.passed ? "#dcfce7" : "#fee2e2",
-                    color: sub.passed ? "#166534" : "#b91c1c",
+                    background: sub.passed ? "#ebf3fa" : "#f8fafc",
+                    border: sub.passed ? "1px solid #ebf3fa" : "1px solid #dce4ec",
+                    color: sub.passed ? "#0f4c81" : "#526179",
                   }}
                 >
                   {sub.passed ? "LULUS PG" : "DI BAWAH PG"}
                 </span>
               </div>
-              <div style={{ marginTop: 8, fontSize: 26, fontWeight: 900, color: "#0f172a", lineHeight: 1 }}>
+              <div className="num" style={{ marginTop: 10, fontSize: 24, fontWeight: 600, color: "#0f172a", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                 {sub.score}
-                <span style={{ fontSize: 12, color: "#64748b", fontWeight: 700 }}> / {sub.maxScore}</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#526179" }}> / {sub.maxScore}</span>
               </div>
               <div style={{ marginTop: 6, fontSize: 11, color: "#475569", lineHeight: 1.6 }}>
-                PG: {info.passingGrade} • Benar/nilai penuh: {sub.correct}/{sub.total}
+                PG: <span className="num">{info.passingGrade}</span> • Benar/nilai penuh:{" "}
+                <span className="num">{sub.correct}/{sub.total}</span>
                 <br />
-                Terjawab: {sub.answered}/{sub.total}
+                Terjawab: <span className="num">{sub.answered}/{sub.total}</span>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="pdf-card" style={{ border: "1px solid #dbe7f3", borderRadius: 12, padding: "0.85rem 1rem", marginBottom: "0.9rem", breakInside: "avoid" }}>
+      <div className="pdf-card" style={{ border: "1px solid #dce4ec", borderRadius: 10, padding: "0.85rem 1rem", marginBottom: "0.9rem", breakInside: "avoid", background: "#f8fafc" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "#0f172a" }}>Status Passing Grade & Target Aman BPS</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Status Passing Grade & Target Aman BPS</div>
             <div style={{ fontSize: 12, color: "#475569", marginTop: 4, lineHeight: 1.7 }}>
-              Passing grade total minimal <strong>{PASSING_TOTAL}</strong> dan wajib lulus ketiga subtes.
-              Target aman BPS: <strong>{TARGET_BPS_MIN}-{TARGET_BPS_MAX}</strong>.
+              Passing grade total minimal <strong className="num">{PASSING_TOTAL}</strong> dan wajib lulus ketiga subtes.
+              Target aman BPS: <strong className="num">{TARGET_BPS_MIN}-{TARGET_BPS_MAX}</strong>.
             </div>
           </div>
           <div style={{ textAlign: "right", fontSize: 12, lineHeight: 1.8 }}>
             <div>
               Status PG:{" "}
-              <strong style={{ color: result.passed ? "#166534" : "#b91c1c" }}>
-                {result.passed ? "LULUS" : "BELUM LULUS"}
+              <strong style={{ color: result.passed ? "#0f4c81" : "#475569" }}>
+                {statusLabel(result.passed)}
               </strong>
             </div>
             <div>
               Jarak ke target aman:{" "}
-              <strong style={{ color: result.targetReached ? "#166534" : "#b45309" }}>
+              <strong className="num" style={{ color: "#0f4c81" }}>
                 {result.targetReached ? `Tercapai (+${result.totalScore - TARGET_BPS_MIN})` : `${result.gapToTarget} poin lagi`}
               </strong>
             </div>
@@ -179,30 +185,30 @@ export default function PdfSummary({
         </div>
       </div>
 
-      <div className="pdf-two-col" style={{ display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: "0.9rem" }}>
-        <div className="pdf-card" style={{ border: "1px solid #dbe7f3", borderRadius: 12, padding: "0.85rem 1rem", breakInside: "avoid" }}>
-          <h3 style={{ margin: "0 0 0.6rem", fontSize: 14, color: "#0f172a" }}>Analisis Kelemahan per Topik</h3>
+      <div className="pdf-two-col">
+        <div className="pdf-card" style={{ border: "1px solid #dce4ec", borderRadius: 10, padding: "0.85rem 1rem", breakInside: "avoid" }}>
+          <h3 style={{ margin: "0 0 0.6rem", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Analisis Kelemahan per Topik</h3>
           {weakTopics.length === 0 ? (
             <p className="muted" style={{ margin: 0, fontSize: 12 }}>Belum ada data jawaban untuk dianalisis.</p>
           ) : (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}>
               <thead>
-                <tr style={{ textAlign: "left", color: "#475569" }}>
-                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dbe7f3" }}>Topik</th>
-                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dbe7f3" }}>Subtes</th>
-                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dbe7f3" }}>Akurasi</th>
-                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dbe7f3" }}>Skor</th>
+                <tr style={{ textAlign: "left", color: "#526179" }}>
+                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dce4ec", fontWeight: 600 }}>Topik</th>
+                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dce4ec", fontWeight: 600 }}>Subtes</th>
+                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dce4ec", fontWeight: 600 }}>Akurasi</th>
+                  <th style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #dce4ec", fontWeight: 600 }}>Skor</th>
                 </tr>
               </thead>
               <tbody>
                 {weakTopics.map((topic) => (
                   <tr key={`${topic.category}-${topic.topic}`}>
-                    <td style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #eef3f8" }}>{topic.topic}</td>
-                    <td style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #eef3f8" }}>{topic.category}</td>
-                    <td style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #eef3f8", fontWeight: 700, color: topic.accuracy < 0.6 ? "#b91c1c" : "#b45309" }}>
+                    <td style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #e8eef4" }}>{topic.topic}</td>
+                    <td className="num" style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #e8eef4" }}>{topic.category}</td>
+                    <td className="num" style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #e8eef4", fontWeight: 700, color: "#0f4c81", fontVariantNumeric: "tabular-nums" }}>
                       {Math.round(topic.accuracy * 100)}%
                     </td>
-                    <td style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #eef3f8" }}>{topic.score}/{topic.maxScore}</td>
+                    <td className="num" style={{ padding: "0.35rem 0.25rem", borderBottom: "1px solid #e8eef4", fontVariantNumeric: "tabular-nums" }}>{topic.score}/{topic.maxScore}</td>
                   </tr>
                 ))}
               </tbody>
@@ -210,15 +216,15 @@ export default function PdfSummary({
           )}
         </div>
 
-        <div className="pdf-card" style={{ border: "1px solid #dbe7f3", borderRadius: 12, padding: "0.85rem 1rem", breakInside: "avoid" }}>
-          <h3 style={{ margin: "0 0 0.6rem", fontSize: 14, color: "#0f172a" }}>Trik Cepat untuk Topik Lemah</h3>
+        <div className="pdf-card" style={{ border: "1px solid #dce4ec", borderRadius: 10, padding: "0.85rem 1rem", breakInside: "avoid" }}>
+          <h3 style={{ margin: "0 0 0.6rem", fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Trik Cepat untuk Topik Lemah</h3>
           {weakTopics.length === 0 ? (
             <p className="muted" style={{ margin: 0, fontSize: 12 }}>Tidak ada rekomendasi khusus.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: "1.1rem", fontSize: 11, color: "#334155", lineHeight: 1.7 }}>
+            <ul style={{ margin: 0, paddingLeft: "1.1rem", fontSize: 11, color: "#475569", lineHeight: 1.7 }}>
               {weakTopics.slice(0, 4).map((topic) => (
                 <li key={`${topic.category}-${topic.topic}-tip`} style={{ marginBottom: 6 }}>
-                  <strong>{topic.topic}:</strong> {topic.quickTrick}
+                  <strong style={{ color: "#0f172a" }}>{topic.topic}:</strong> {topic.quickTrick}
                 </li>
               ))}
             </ul>
@@ -230,26 +236,28 @@ export default function PdfSummary({
         <div
           className="pdf-card"
           style={{
-            borderBottom: "2px solid #dbe7f3",
+            borderBottom: "2px solid #dce4ec",
             paddingBottom: "0.6rem",
             marginBottom: "0.75rem",
             breakInside: "avoid",
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 15, color: "#0f172a" }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
             Pembahasan &amp; Pembelajaran
           </h3>
           <p className="muted" style={{ margin: "0.35rem 0 0", fontSize: 11, lineHeight: 1.6 }}>
             Hanya soal yang perlu diperbaiki: TWK/TIU salah atau tidak dijawab, serta TKP dengan bobot &lt; 4.
-            Total {reviewItems.length} soal — TWK {reviewCountByCategory.TWK}, TIU {reviewCountByCategory.TIU},
-            TKP {reviewCountByCategory.TKP}.
+            Total <span className="num">{reviewItems.length}</span> soal — TWK{" "}
+            <span className="num">{reviewCountByCategory.TWK}</span>, TIU{" "}
+            <span className="num">{reviewCountByCategory.TIU}</span>, TKP{" "}
+            <span className="num">{reviewCountByCategory.TKP}</span>.
           </p>
         </div>
 
         {reviewItems.length === 0 ? (
           <div
             className="pdf-card pdf-question-card"
-            style={{ border: "1px solid #dbe7f3", borderRadius: 12, padding: "0.85rem 1rem", fontSize: 12 }}
+            style={{ border: "1px solid #dce4ec", borderRadius: 10, padding: "0.85rem 1rem", fontSize: 12 }}
           >
             Tidak ada soal yang perlu dibahas. Pertahankan pola pengerjaan ini.
           </div>
@@ -260,8 +268,8 @@ export default function PdfSummary({
                 key={question.id}
                 className="pdf-card pdf-question-card"
                 style={{
-                  border: "1px solid #dbe7f3",
-                  borderRadius: 12,
+                  border: "1px solid #dce4ec",
+                  borderRadius: 10,
                   padding: "0.8rem 0.9rem",
                   breakInside: "avoid",
                   pageBreakInside: "avoid",
@@ -278,15 +286,15 @@ export default function PdfSummary({
                     marginBottom: 6,
                   }}
                 >
-                  <span style={{ fontWeight: 800, fontSize: 12, color: "#0b4f8a" }}>
+                  <span className="num" style={{ fontWeight: 700, fontSize: 12, color: "#0f4c81", fontVariantNumeric: "tabular-nums" }}>
                     No. {question.number}
                   </span>
-                  <span style={{ fontSize: 11, color: "#475569", fontWeight: 700 }}>
-                    {question.category} • {question.topic}
+                  <span style={{ fontSize: 11, color: "#475569", fontWeight: 600 }}>
+                    <span className="num">{question.category}</span> • {question.topic}
                   </span>
                 </header>
 
-                <p style={{ margin: "0 0 6px", fontSize: 11, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+                <p style={{ margin: "0 0 6px", fontSize: 11, lineHeight: 1.6, whiteSpace: "pre-wrap", color: "#0f172a" }}>
                   {question.question}
                 </p>
 
@@ -301,18 +309,18 @@ export default function PdfSummary({
                 >
                   <span>
                     <strong>Jawaban Anda:</strong>{" "}
-                    <span style={{ color: "#b91c1c" }}>{answerLabel(question, answers[question.id])}</span>
+                    <span style={{ color: "#475569" }}>{answerLabel(question, answers[question.id])}</span>
                   </span>
                   <span>
                     <strong>Kunci:</strong>{" "}
-                    <span style={{ color: "#166534", fontWeight: 700 }}>{correctLabel(question)}</span>
+                    <span className="num" style={{ color: "#0f4c81", fontWeight: 700 }}>{correctLabel(question)}</span>
                   </span>
                 </div>
 
                 <p style={{ margin: "4px 0", fontSize: 11, lineHeight: 1.6 }}>
                   <strong>Pembahasan:</strong> {question.explanation}
                 </p>
-                <p style={{ margin: "4px 0 0", fontSize: 11, lineHeight: 1.6, color: "#334155" }}>
+                <p style={{ margin: "4px 0 0", fontSize: 11, lineHeight: 1.6, color: "#475569" }}>
                   <strong>Trik cepat:</strong> {question.quickTrick}
                 </p>
               </article>

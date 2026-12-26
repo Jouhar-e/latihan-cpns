@@ -66,116 +66,198 @@ export default function HasilPage() {
 
   if (loading || !session || !result) {
     return (
-      <main style={{ padding: "2rem 0" }}>
-        <div className="container-page">
-          <div className="card" style={{ padding: "2rem", textAlign: "center" }}>
-            <p className="muted" style={{ margin: 0 }}>Memuat hasil ujian...</p>
-          </div>
+      <main className="min-h-screen flex items-center justify-center px-4">
+        <div className="bg-white border border-[#DCE4EC] rounded-xl p-8 text-sm text-[#475569]">
+          Memuat hasil ujian...
         </div>
       </main>
     );
   }
 
   return (
-    <main style={{ padding: "1.25rem 0 2.5rem" }}>
-      <div className="container-page">
-        <div className="no-print" style={{ display: "flex", justifyContent: "space-between", gap: "1rem", alignItems: "flex-start", flexWrap: "wrap", marginBottom: "1rem" }}>
-          <div>
-            <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#0b4f8a", letterSpacing: "0.04em" }}>
-              HASIL SIMULASI
-            </p>
-            <h1 style={{ margin: "0.25rem 0 0.35rem", fontSize: "clamp(26px, 4vw, 36px)", lineHeight: 1.15 }}>
-              Ringkasan Skor CAT SKD
-            </h1>
-            <p className="muted" style={{ margin: 0, lineHeight: 1.7 }}>
-              Evaluasi performa TWK, TIU, dan TKP beserta rekomendasi topik yang perlu diperkuat.
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button type="button" className="btn btn-primary" onClick={handlePrint}>
+    <div className="min-h-screen">
+      <div className="h-[3px] w-full bg-[#0F4C81] no-print" aria-hidden />
+      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <header className="no-print">
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FA] text-[#0F4C81] px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0F4C81]" aria-hidden />
+            HASIL SIMULASI
+          </span>
+          <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.12]">
+            Ringkasan Skor <span className="text-[#0F4C81]">CAT SKD</span>
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-[#475569] max-w-2xl leading-[1.6]">
+            Evaluasi performa TWK, TIU, dan TKP beserta perbandingan passing grade, target aman BPS,
+            dan rekomendasi topik yang perlu diperkuat.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <button type="button" className="btn btn-primary h-11 px-4 text-sm" onClick={handlePrint}>
               Download Ringkasan PDF
             </button>
-            <Link href="/ujian" className="btn btn-secondary">
+            <Link href="/ujian" className="btn btn-secondary h-11 px-4 text-sm">
               Lihat Soal Lagi
             </Link>
-            <button type="button" className="btn btn-secondary" onClick={handleRestart}>
+            <button type="button" className="btn btn-secondary h-11 px-4 text-sm" onClick={handleRestart}>
               Mulai Ulang
             </button>
           </div>
-        </div>
+        </header>
 
         {session.isFallback && (
-          <div className="no-print" style={{ marginBottom: "1rem", padding: "0.7rem 0.9rem", borderRadius: 10, background: "#fffbeb", border: "1px solid #fde68a", color: "#92400e", fontSize: 13 }}>
+          <div className="notice no-print mt-6">
             Mode Cadangan — sebagian/seluruh soal pada sesi ini diambil dari bank soal lokal.
           </div>
         )}
 
-        <div className="no-print" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem", marginBottom: "1rem" }}>
-          {SUBTEST_ORDER.map((category) => {
+        <section className="score-strip no-print mt-8" aria-label="Skor per subtes dan total">
+          {SUBTEST_ORDER.map((category, index) => {
             const sub = result.perSubtest[category];
             return (
-              <div key={category} className="card" style={{ padding: "1rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
-                  <div>
-                    <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: "#0b4f8a" }}>{category}</p>
-                    <p className="muted" style={{ margin: "0.15rem 0 0", fontSize: 12 }}>{SUBTESTS[category].name}</p>
-                  </div>
-                  <span className={`badge ${sub.passed ? "badge-tiu" : "badge-muted"}`} style={!sub.passed ? { background: "#fee2e2", color: "#b91c1c" } : undefined}>
-                    {sub.passed ? "Lulus PG" : "Belum PG"}
-                  </span>
-                </div>
-                <p style={{ margin: "0.7rem 0 0.2rem", fontSize: 30, fontWeight: 900, lineHeight: 1 }}>
-                  {sub.score}
-                  <span style={{ fontSize: 13, color: "#64748b", fontWeight: 700 }}> / {sub.maxScore}</span>
-                </p>
-                <p className="muted" style={{ margin: 0, fontSize: 12, lineHeight: 1.7 }}>
-                  PG {SUBTESTS[category].passingGrade} • Benar/nilai penuh {sub.correct}/{sub.total} • Terjawab {sub.answered}/{sub.total}
-                </p>
-              </div>
+              <ScoreCell
+                key={category}
+                cellClass={`score-cell${index === 3 ? " bg-[#F8FAFC]" : ""}`}
+                label={<span className="num">{category}</span>}
+                sublabel={SUBTESTS[category].name}
+                score={sub.score}
+                maxScore={sub.maxScore}
+                passed={sub.passed}
+                passLabel="Lulus PG"
+                failLabel="Di bawah PG"
+                footer={
+                  <>
+                    PG <span className="num font-semibold">{SUBTESTS[category].passingGrade}</span> ·
+                    Benar <span className="num font-semibold">{sub.correct}</span>/
+                    <span className="num">{sub.total}</span>
+                  </>
+                }
+              />
             );
           })}
+          <ScoreCell
+            cellClass="score-cell bg-[#F8FAFC]"
+            label="TOTAL SKOR"
+            sublabel="TWK + TIU + TKP"
+            score={result.totalScore}
+            maxScore={result.maxTotalScore}
+            passed={result.passed}
+            passLabel="Lulus PG"
+            failLabel="Belum lulus"
+            footer={
+              <>
+                Minimal <span className="num font-semibold">{PASSING_TOTAL}</span> · Target BPS{" "}
+                <span className="num font-semibold">
+                  {TARGET_BPS_MIN}–{TARGET_BPS_MAX}
+                </span>
+              </>
+            }
+          />
+        </section>
 
-          <div className="card" style={{ padding: "1rem", background: result.passed ? "#f0fdf4" : "#fffaf5", borderColor: result.passed ? "#bbf7d0" : "#fed7aa" }}>
-            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: "#475569" }}>TOTAL SKOR</p>
-            <p style={{ margin: "0.7rem 0 0.2rem", fontSize: 34, fontWeight: 900, lineHeight: 1, color: "#0f172a" }}>
-              {result.totalScore}
-              <span style={{ fontSize: 14, color: "#64748b", fontWeight: 700 }}> / {result.maxTotalScore}</span>
-            </p>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: result.passed ? "#166534" : "#b45309" }}>
+        <section
+          className="no-print mt-6 bg-white border border-[#DCE4EC] rounded-xl overflow-hidden"
+          aria-label="Perbandingan passing grade dan target BPS"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE4EC] px-4 sm:px-6 py-4">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#0F172A]">
+                Passing Grade vs Target BPS
+              </h2>
+              <p className="mt-1 text-xs text-[#526179]">
+                Bandingkan skor Anda dengan batas kelulusan dan rentang aman BPS.
+              </p>
+            </div>
+            <span
+              className={[
+                "inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold",
+                result.passed
+                  ? "bg-[#0F4C81] text-white"
+                  : "border border-[#DCE4EC] bg-[#F8FAFC] text-[#475569]",
+              ].join(" ")}
+            >
               {result.passed ? "LULUS PASSING GRADE" : "BELUM LULUS PASSING GRADE"}
-            </p>
-            <p className="muted" style={{ margin: "0.4rem 0 0", fontSize: 12, lineHeight: 1.7 }}>
-              Minimal total {PASSING_TOTAL}. {result.targetReached ? `Target aman tercapai (target ${TARGET_BPS_MIN}-${TARGET_BPS_MAX}).` : `Kurang ${result.gapToTarget} poin ke target aman ${TARGET_BPS_MIN}-${TARGET_BPS_MAX}.`}
-            </p>
+            </span>
           </div>
-        </div>
 
-        <div className="no-print" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1rem", marginBottom: "1rem" }}>
-          <section className="card" style={{ padding: "1rem" }}>
-            <h2 style={{ margin: "0 0 0.35rem", fontSize: 18 }}>Analisis Kelemahan per Topik</h2>
-            <p className="muted" style={{ margin: "0 0 0.85rem", fontSize: 13 }}>
+          <div className="divide-y divide-[#DCE4EC]">
+            {SUBTEST_ORDER.map((category) => {
+              const sub = result.perSubtest[category];
+              const info = SUBTESTS[category];
+              return (
+                <ComparisonRow
+                  key={category}
+                  code={category}
+                  description={info.name}
+                  passed={sub.passed}
+                  score={sub.score}
+                  passingGrade={info.passingGrade}
+                  target={`${info.targetMin}–${info.targetMax}`}
+                />
+              );
+            })}
+            <ComparisonRow
+              code="TOTAL"
+              description="Skor gabungan ketiga subtes"
+              passed={result.passed}
+              score={result.totalScore}
+              passingGrade={PASSING_TOTAL}
+              target={`${TARGET_BPS_MIN}–${TARGET_BPS_MAX}`}
+              emphasized
+            />
+          </div>
+
+          <div className="border-t border-[#DCE4EC] bg-[#F8FAFC] px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
+            <span>
+              Wajib lulus ketiga subtes dan total minimal{" "}
+              <strong className="num font-semibold text-[#0F172A]">{PASSING_TOTAL}</strong>.
+            </span>
+            <span className="font-medium text-[#0F4C81]">
+              {result.targetReached
+                ? `Target aman tercapai (+${result.totalScore - TARGET_BPS_MIN} dari batas bawah)`
+                : `Kurang ${result.gapToTarget} poin ke target aman ${TARGET_BPS_MIN}–${TARGET_BPS_MAX}`}
+            </span>
+          </div>
+        </section>
+
+        <div className="no-print mt-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <section className="bg-white border border-[#DCE4EC] rounded-xl p-5 sm:p-6">
+            <h2 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#0F172A]">
+              Analisis Kelemahan per Topik
+            </h2>
+            <p className="mt-1 text-xs text-[#526179]">
               Prioritaskan topik dengan akurasi terendah untuk latihan berikutnya.
             </p>
             {weakTopics.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>Belum ada data.</p>
+              <p className="mt-4 text-sm text-[#526179]">Belum ada data.</p>
             ) : (
-              <div style={{ display: "grid", gap: 10 }}>
+              <div className="mt-4 flex flex-col gap-2.5">
                 {weakTopics.map((topic) => (
-                  <div key={`${topic.category}-${topic.topic}`} style={{ border: "1px solid #e5edf6", borderRadius: 10, padding: "0.75rem 0.85rem" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline", marginBottom: 6 }}>
-                      <div>
-                        <strong style={{ fontSize: 14 }}>{topic.topic}</strong>
-                        <span className="muted" style={{ fontSize: 12 }}> • {topic.category}</span>
+                  <div
+                    key={`${topic.category}-${topic.topic}`}
+                    className="border border-[#DCE4EC] rounded-lg p-3.5"
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div className="min-w-0">
+                        <strong className="text-sm font-semibold text-[#0F172A]">{topic.topic}</strong>
+                        <span className="num ml-1.5 text-[11px] font-semibold text-[#0F4C81]">
+                          {topic.category}
+                        </span>
                       </div>
-                      <span style={{ fontSize: 12, fontWeight: 800, color: topic.accuracy < 0.6 ? "#b91c1c" : "#b45309" }}>
+                      <span className="num shrink-0 text-sm font-semibold tabular-nums text-[#0F4C81]">
                         {Math.round(topic.accuracy * 100)}%
                       </span>
                     </div>
-                    <div className="progress-track" aria-hidden style={{ height: 8 }}>
-                      <div className="progress-fill" style={{ width: `${Math.round(topic.accuracy * 100)}%`, background: topic.accuracy < 0.6 ? "linear-gradient(90deg,#dc2626,#f87171)" : "linear-gradient(90deg,#d97706,#fbbf24)" }} />
+                    <div className="progress-track mt-2 rounded-full" aria-hidden>
+                      <div
+                        className="progress-fill"
+                        style={{ width: `${Math.round(topic.accuracy * 100)}%` }}
+                      />
                     </div>
-                    <p className="muted" style={{ margin: "0.45rem 0 0", fontSize: 12 }}>
-                      Skor {topic.score}/{topic.maxScore} • Terjawab {topic.answered}/{topic.total}
+                    <p className="mt-2 text-xs text-[#526179]">
+                      Skor <span className="num font-medium text-[#0F172A]">{topic.score}</span>/
+                      <span className="num">{topic.maxScore}</span> · Terjawab{" "}
+                      <span className="num font-medium text-[#0F172A]">{topic.answered}</span>/
+                      <span className="num">{topic.total}</span>
                     </p>
                   </div>
                 ))}
@@ -183,21 +265,29 @@ export default function HasilPage() {
             )}
           </section>
 
-          <section className="card" style={{ padding: "1rem" }}>
-            <h2 style={{ margin: "0 0 0.35rem", fontSize: 18 }}>Cara Pengerjaan Lebih Mudah / Trik Cepat</h2>
-            <p className="muted" style={{ margin: "0 0 0.85rem", fontSize: 13 }}>
+          <section className="bg-white border border-[#DCE4EC] rounded-xl p-5 sm:p-6">
+            <h2 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#0F172A]">
+              Cara Pengerjaan Lebih Mudah / Trik Cepat
+            </h2>
+            <p className="mt-1 text-xs text-[#526179]">
               Gunakan trik ini untuk memperbaiki topik yang masih lemah.
             </p>
             {weakTopics.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>Tidak ada rekomendasi khusus.</p>
+              <p className="mt-4 text-sm text-[#526179]">Tidak ada rekomendasi khusus.</p>
             ) : (
-              <div style={{ display: "grid", gap: 10 }}>
+              <div className="mt-4 flex flex-col gap-2.5">
                 {weakTopics.slice(0, 5).map((topic) => (
-                  <div key={`tip-${topic.category}-${topic.topic}`} style={{ border: "1px solid #e5edf6", borderRadius: 10, padding: "0.75rem 0.85rem", background: "#fbfdff" }}>
-                    <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: "#0f172a" }}>
-                      {topic.topic} <span className="muted" style={{ fontWeight: 600 }}>({topic.category})</span>
+                  <div
+                    key={`tip-${topic.category}-${topic.topic}`}
+                    className="bg-[#F8FAFC] border border-[#DCE4EC] rounded-lg p-3.5"
+                  >
+                    <p className="text-sm font-semibold text-[#0F172A]">
+                      {topic.topic}{" "}
+                      <span className="num text-[11px] font-semibold text-[#0F4C81]">
+                        ({topic.category})
+                      </span>
                     </p>
-                    <p style={{ margin: "0.35rem 0 0", fontSize: 13, lineHeight: 1.7, color: "#334155" }}>
+                    <p className="mt-1.5 text-sm leading-[1.6] text-[#475569]">
                       {topic.quickTrick}
                     </p>
                   </div>
@@ -207,19 +297,145 @@ export default function HasilPage() {
           </section>
         </div>
 
-        <PdfSummary
-          result={result}
-          weakTopics={weakTopics}
-          generatedAt={generatedAt}
-          isFallback={session.isFallback}
-          questions={session.questions}
-          answers={session.answers}
-        />
+        <div className="mt-6">
+          <PdfSummary
+            result={result}
+            weakTopics={weakTopics}
+            generatedAt={generatedAt}
+            isFallback={session.isFallback}
+            questions={session.questions}
+            answers={session.answers}
+          />
+        </div>
 
-        <p className="no-print muted" style={{ marginTop: "1rem", fontSize: 12 }}>
-          Tombol &quot;Download Ringkasan PDF&quot; akan membuka dialog cetak browser. Pilih &quot;Save as PDF&quot; untuk menyimpan.
+        <p className="no-print mt-4 text-xs text-[#475569]">
+          Tombol &quot;Download Ringkasan PDF&quot; akan membuka dialog cetak browser. Pilih &quot;Save as
+          PDF&quot; untuk menyimpan.
         </p>
+      </main>
+    </div>
+  );
+}
+
+function ScoreCell({
+  cellClass,
+  label,
+  sublabel,
+  score,
+  maxScore,
+  passed,
+  passLabel,
+  failLabel,
+  footer,
+}: {
+  cellClass: string;
+  label: React.ReactNode;
+  sublabel: string;
+  score: number;
+  maxScore: number;
+  passed: boolean;
+  passLabel: string;
+  failLabel: string;
+  footer: React.ReactNode;
+}) {
+  return (
+    <div className={cellClass}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F4C81]">
+            {label}
+          </p>
+          <p className="mt-0.5 truncate text-xs text-[#526179]">{sublabel}</p>
+        </div>
+        <span
+          className={[
+            "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+            passed
+              ? "bg-[#EBF3FA] text-[#0F4C81]"
+              : "border border-[#DCE4EC] bg-white text-[#526179]",
+          ].join(" ")}
+        >
+          {passed ? passLabel : failLabel}
+        </span>
       </div>
-    </main>
+      <p className="mt-3 flex items-baseline gap-1.5">
+        <span className="num text-3xl font-semibold tabular-nums text-[#0F172A]">{score}</span>
+        <span className="num text-sm font-medium tabular-nums text-[#526179]">/ {maxScore}</span>
+      </p>
+      <p className="mt-1.5 text-xs text-[#526179]">{footer}</p>
+    </div>
+  );
+}
+
+function ComparisonRow({
+  code,
+  description,
+  passed,
+  score,
+  passingGrade,
+  target,
+  emphasized = false,
+}: {
+  code: string;
+  description: string;
+  passed: boolean;
+  score: number;
+  passingGrade: number;
+  target: string;
+  emphasized?: boolean;
+}) {
+  return (
+    <div
+      className={[
+        "px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3",
+        emphasized ? "bg-[#F8FAFC]" : "",
+      ].join(" ")}
+    >
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="num text-sm font-semibold tracking-wide text-[#0F4C81]">{code}</span>
+          <span
+            className={[
+              "rounded px-1.5 py-0.5 text-[10px] font-semibold",
+              passed
+                ? "bg-[#EBF3FA] text-[#0F4C81]"
+                : "border border-[#DCE4EC] bg-white text-[#526179]",
+            ].join(" ")}
+          >
+            {passed ? "LULUS PG" : "DI BAWAH PG"}
+          </span>
+        </div>
+        <p className="mt-0.5 text-xs text-[#526179]">{description}</p>
+      </div>
+      <div className="flex items-center gap-5 sm:gap-9">
+        <Metric label="Skor" value={String(score)} primary />
+        <Metric label="PG" value={String(passingGrade)} />
+        <Metric label="Target" value={target} />
+      </div>
+    </div>
+  );
+}
+
+function Metric({
+  label,
+  value,
+  primary = false,
+}: {
+  label: string;
+  value: string;
+  primary?: boolean;
+}) {
+  return (
+    <div className="text-right">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">{label}</p>
+      <p
+        className={[
+          "num mt-0.5 text-sm font-semibold tabular-nums",
+          primary ? "text-[#0F4C81]" : "text-[#0F172A]",
+        ].join(" ")}
+      >
+        {value}
+      </p>
+    </div>
   );
 }

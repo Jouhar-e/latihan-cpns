@@ -7,12 +7,25 @@ interface QuestionGridProps {
   answers: Record<string, AnswerKey | undefined>;
   currentIndex: number;
   onSelect: (index: number) => void;
+  variant?: "sidebar" | "drawer";
 }
 
-function categoryColor(category: Question["category"]): string {
-  if (category === "TWK") return "#1e40af";
-  if (category === "TIU") return "#166534";
-  return "#92400e";
+interface Group {
+  category: Question["category"];
+  items: Array<{ question: Question; index: number }>;
+}
+
+function groupByCategory(questions: Question[]): Group[] {
+  const groups: Group[] = [];
+  questions.forEach((question, index) => {
+    const last = groups[groups.length - 1];
+    if (last && last.category === question.category) {
+      last.items.push({ question, index });
+    } else {
+      groups.push({ category: question.category, items: [{ question, index }] });
+    }
+  });
+  return groups;
 }
 
 export default function QuestionGrid({
@@ -20,101 +33,85 @@ export default function QuestionGrid({
   answers,
   currentIndex,
   onSelect,
+  variant = "sidebar",
 }: QuestionGridProps) {
+  const groups = groupByCategory(questions);
+  const answeredCount = Object.keys(answers).length;
+
   return (
-    <div className="card" style={{ padding: "1rem" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: "0.75rem",
-          gap: "0.5rem",
-          flexWrap: "wrap",
-        }}
-      >
-        <h2 style={{ margin: 0, fontSize: 16 }}>Navigasi Soal</h2>
-        <span className="muted" style={{ fontSize: 12 }}>
-          {Object.keys(answers).length} / {questions.length} terjawab
+    <div
+      className={
+        variant === "drawer"
+          ? "px-4 sm:px-6 pb-6"
+          : "bg-white border border-[#DCE4EC] rounded-xl p-4 sm:p-5"
+      }
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-bold tracking-[-0.02em] text-[#0F172A]">Navigasi Soal</h2>
+        <span className="num text-xs font-medium text-[#526179] tabular-nums">
+          {answeredCount} / {questions.length}
         </span>
       </div>
 
-      <div style={{ display: "flex", gap: "0.75rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
-        <Legend color="#0b4f8a" label="Aktif" />
-        <Legend color="#16a34a" label="Sudah dijawab" />
-        <Legend color="#e2e8f0" label="Belum dijawab" border="#cbd5e1" />
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#475569]">
+        <Legend label="Aktif" className="bg-[#0F4C81] border-[#0F4C81]" />
+        <Legend label="Dijawab" className="bg-[#EBF3FA] border-[#0F4C81]" />
+        <Legend label="Belum" className="bg-white border-[#DCE4EC]" />
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(10, minmax(0, 1fr))",
-          gap: 6,
-        }}
-      >
-        {questions.map((question, index) => {
-          const answered = Boolean(answers[question.id]);
-          const active = index === currentIndex;
-          const base = answered ? "#16a34a" : "#f8fafc";
-          const text = answered ? "#ffffff" : "#334155";
+      <div className="mt-4 flex flex-col gap-4">
+        {groups.map((group) => {
+          const first = group.items[0].question.number;
+          const last = group.items[group.items.length - 1].question.number;
           return (
-            <button
-              key={question.id}
-              type="button"
-              onClick={() => onSelect(index)}
-              title={`Soal ${question.number} (${question.category})`}
-              style={{
-                height: 34,
-                borderRadius: 8,
-                border: active ? "2px solid #0b4f8a" : "1px solid #cbd5e1",
-                background: active ? "#0b4f8a" : base,
-                color: active ? "#ffffff" : text,
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: "pointer",
-                padding: 0,
-                position: "relative",
-              }}
-            >
-              {question.number}
-              <span
-                aria-hidden
-                style={{
-                  position: "absolute",
-                  bottom: 2,
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  width: 14,
-                  height: 2,
-                  borderRadius: 2,
-                  background: active ? "rgba(255,255,255,0.8)" : categoryColor(question.category),
-                  opacity: answered && !active ? 0 : 1,
-                }}
-              />
-            </button>
+            <div key={group.category}>
+              <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-[#DCE4EC] pb-1.5">
+                <span className="num text-[11px] font-semibold tracking-wider text-[#0F4C81]">
+                  {group.category}
+                </span>
+                <span className="num text-[11px] text-[#526179] tabular-nums">
+                  {first}–{last}
+                </span>
+              </div>
+              <div className="grid grid-cols-6 lg:grid-cols-5 gap-1.5">
+                {group.items.map(({ question, index }) => {
+                  const answered = Boolean(answers[question.id]);
+                  const active = index === currentIndex;
+                  return (
+                    <button
+                      key={question.id}
+                      type="button"
+                      onClick={() => onSelect(index)}
+                      aria-current={active ? "step" : undefined}
+                      aria-label={`Soal ${question.number} (${question.category})${answered ? ", sudah dijawab" : ""}`}
+                      className={[
+                        "num h-11 min-w-0 rounded-lg border text-xs font-semibold tabular-nums",
+                        "transition-all duration-150 active:scale-[0.99]",
+                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C81]",
+                        active
+                          ? "bg-[#0F4C81] border-[#0F4C81] text-white"
+                          : answered
+                            ? "bg-[#EBF3FA] border-[#0F4C81] text-[#0F4C81] hover:bg-[#DCEBF7]"
+                            : "bg-white border-[#DCE4EC] text-[#475569] hover:border-[#B8C7D6] hover:text-[#0F172A]",
+                      ].join(" ")}
+                    >
+                      {question.number}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </div>
-
-      <p className="muted" style={{ margin: "0.75rem 0 0", fontSize: 12 }}>
-        Garis kecil di bawah nomor menunjukkan kategori: biru TWK, hijau TIU, kuning TKP.
-      </p>
     </div>
   );
 }
 
-function Legend({ color, label, border }: { color: string; label: string; border?: string }) {
+function Legend({ label, className }: { label: string; className: string }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#475569" }}>
-      <span
-        style={{
-          width: 12,
-          height: 12,
-          borderRadius: 3,
-          background: color,
-          border: `1px solid ${border ?? color}`,
-        }}
-      />
+    <span className="inline-flex items-center gap-1.5">
+      <span className={`h-3 w-3 rounded-[3px] border ${className}`} aria-hidden />
       {label}
     </span>
   );

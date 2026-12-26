@@ -5,12 +5,14 @@ import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-sans",
 });
 
 const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["500", "600"],
   display: "swap",
   variable: "--font-mono",
 });
@@ -28,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${plusJakartaSans.variable} ${jetBrainsMono.variable}`}>
-      <body>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
