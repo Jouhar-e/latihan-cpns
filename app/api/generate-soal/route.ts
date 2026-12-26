@@ -11,8 +11,8 @@ import type { AnswerKey, Question, Subtest } from "@/types/cat";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Model Flash tervalidasi; env kosong/invalid selalu jatuh ke gemini-2.5-flash. */
-const DEFAULT_MODEL = "gemini-2.5-flash";
+/** Model Flash tervalidasi; env kosong/invalid selalu jatuh ke gemini-3.5-flash-lite. */
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const ENV_MODEL = process.env.GEMINI_MODEL?.trim();
 const MODEL = ENV_MODEL && /^[a-z0-9._-]+$/i.test(ENV_MODEL) ? ENV_MODEL : DEFAULT_MODEL;
 const TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS ?? 45_000) || 45_000;

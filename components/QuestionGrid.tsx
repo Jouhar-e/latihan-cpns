@@ -42,8 +42,8 @@ export default function QuestionGrid({
     <div
       className={
         variant === "drawer"
-          ? "px-4 sm:px-6 pb-6"
-          : "bg-white border border-[#DCE4EC] rounded-xl p-4 sm:p-5"
+          ? "w-full min-w-0 px-4 sm:px-6 pb-6"
+          : "w-full min-w-0 bg-white border border-[#DCE4EC] rounded-xl p-4 sm:p-5"
       }
     >
       <div className="flex items-center justify-between gap-3">

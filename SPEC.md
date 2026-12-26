@@ -7,7 +7,7 @@ Bangun aplikasi web **Simulasi CAT SKD CPNS** yang menyerupai sistem CAT BKN asl
 ## 2. Tech Stack & Aturan Teknis
 - **Framework:** Next.js (App Router), TypeScript, Tailwind CSS
 - **Validasi Data:** `zod` (wajib memvalidasi output JSON dari Gemini API)
-- **AI Provider:** Google Gemini API (`gemini-2.5-flash` atau model Flash terbaru) via SDK resmi `@google/genai`
+- **AI Provider:** Google Gemini API (`gemini-3.5-flash-lite` atau model Flash terbaru) via SDK resmi `@google/genai`
 - **Penyimpanan State:** `localStorage` browser (tidak menggunakan MySQL/Supabase/database eksternal)
 - **Environment Variables (di Vercel / `.env.local`):**
   - `GEMINI_API_KEY` (wajib di sisi server saja, dilarang diekspos ke client)

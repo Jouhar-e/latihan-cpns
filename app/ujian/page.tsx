@@ -174,12 +174,12 @@ export default function UjianPage() {
               <button
                 ref={drawerTriggerRef}
                 type="button"
-                className="lg:hidden inline-flex h-11 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-semibold text-[#0F172A] transition-colors duration-150 hover:bg-[#F1F5F9] hover:border-[#B8C7D6] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C81]"
+                className="lg:hidden inline-flex h-11 shrink-0 items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2 sm:px-2.5 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[#0F172A] transition-colors duration-150 hover:bg-[#F1F5F9] hover:border-[#B8C7D6] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C81]"
                 onClick={() => setDrawerOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={drawerOpen}
               >
-                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden>
+                <svg className="hidden sm:block" width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden>
                   <rect x="1" y="1" width="3" height="3" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
                   <rect x="5.5" y="1" width="3" height="3" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
                   <rect x="10" y="1" width="3" height="3" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
@@ -190,7 +190,7 @@ export default function UjianPage() {
                   <rect x="5.5" y="10" width="3" height="3" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
                   <rect x="10" y="10" width="3" height="3" rx="0.5" stroke="currentColor" strokeWidth="1.2" />
                 </svg>
-                Daftar Soal
+                Daftar Soal (<span className="num tabular-nums">{answeredCount}/{questions.length}</span>)
               </button>
               <button
                 type="button"
@@ -231,8 +231,8 @@ export default function UjianPage() {
         </div>
       )}
 
-      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-5 items-start">
-        <section className="min-w-0">
+      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <section className="w-full min-w-0">
           <QuestionCard
             question={currentQuestion}
             selected={session.answers[currentQuestion.id]}
@@ -270,7 +270,7 @@ export default function UjianPage() {
             aria-label="Tutup daftar soal"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[82vh] bg-white border-t border-[#DCE4EC] rounded-t-xl flex flex-col">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[82vh] min-w-0 flex-col rounded-t-xl border-t border-[#DCE4EC] bg-white">
             <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[#DCE4EC]" aria-hidden />
             <div className="flex items-center justify-between gap-3 border-b border-[#DCE4EC] px-4 sm:px-6 py-3">
               <div>
@@ -291,7 +291,7 @@ export default function UjianPage() {
                 </svg>
               </button>
             </div>
-            <div className="overflow-y-auto overscroll-contain">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <QuestionGrid
                 questions={questions}
                 answers={session.answers}
